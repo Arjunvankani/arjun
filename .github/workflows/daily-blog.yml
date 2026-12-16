@@ -1,0 +1,57 @@
+name: daily-blog
+
+# Writes one new post every day at 09:12 IST (03:42 UTC), rebuilds the blog + RSS feed, and publishes.
+# Setup: repo Settings -> Secrets and variables -> Actions -> add GEMINI_API_KEY (or ANTHROPIC_API_KEY / OPENAI_API_KEY).
+# Review-first mode: add a repository *variable* BLOG_MODE = pr  -> each post arrives as a pull request instead.
+
+on:
+  schedule:
+    - cron: "42 3 * * *"
+  workflow_dispatch:
+  push:
+    paths: ["posts/**"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown
+
+      - name: Draft today's post
+        if: github.event_name != 'push'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          BLOG_MODEL: ${{ vars.BLOG_MODEL }}
+        run: python scripts/daily_post.py
+
+      - name: Build blog, posts.json and feed.xml
+        run: python scripts/build_blog.py
+
+      - name: Publish directly
+        if: vars.BLOG_MODE != 'pr' || github.event_name == 'push'
+        run: |
+          git config user.name  "arjun-blog-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add posts blog feed.xml
+          git diff --cached --quiet && echo "nothing new" && exit 0
+          git commit -m "blog: $(date -u +%F) post"
+          git push
+
+      - name: Or open a pull request for review
+        if: vars.BLOG_MODE == 'pr' && github.event_name != 'push'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: blog/daily-post
+          title: "New blog post for review"
+          commit-message: "blog: daily draft"
+          body: "Auto-drafted post. Edit if needed, then merge to publish."
