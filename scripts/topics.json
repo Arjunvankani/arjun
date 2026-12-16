@@ -2,24 +2,28 @@
   "author_context": "Arjun Vankani is an AI Engineer in Ahmedabad, India with 2+ years of experience. At OpinionAds (Aug 2025-present) he builds a LangGraph multi-agent 'Super Agent' that routes requests to a RAG agent (pgvector on Aurora PostgreSQL), a text-to-SQL agent, and tool agents (survey, tagline, campaign creation, image generation) using Java/Spring Boot + Python, with evals and guardrails in production. Side projects: Brand Guardian (LangGraph + Azure Video Indexer + Azure AI Search + Azure OpenAI compliance auditor for video ads), Sandbox-AI (LLM agent that executes tasks in disposable Docker containers through a structured tool registry with JSONL traces), AI-Network (local Ollama + FAISS RAG server that analyses live network telemetry over Socket.IO), a prompt-engineering evaluation study predicting Yelp star ratings with zero-shot / few-shot / CoT / aspect-based prompts on 200 reviews, Jack AI (voice companion with ChromaDB long-term memory), CLIP semantic image search, ComfyUI + n8n automation. Research background: person re-identification and U-Net haze removal at DAIICT's Intelligent Surveillance Lab, with a book chapter on deep-learning person re-ID. Former AI/ML Master Trainer for SAP's Code Unnati program. Targeting AI Agent Engineer, ML Engineer and Forward-Deployed Engineer roles.",
   "pillars": [
     {
-      "name": "build-log",
-      "brief": "A hands-on build log or deep-dive grounded in one of Arjun's real projects listed in the context. Explain a design decision, a failure, and what he'd change. Include a short code snippet (Python) that illustrates the idea generically. Do not invent metrics, customers or employer secrets."
+      "name": "agents-mcp",
+      "brief": "A practical deep-dive on AI agents, MCP servers or agent tools: design patterns, tool schemas, MCP security, multi-agent coordination, memory, guardrails, evals or observability. Include a short generic Python snippet. Allowed topics ONLY: LLMs (GPT, Claude, Gemini, open models), AI agents, Model Context Protocol (MCP) and agent tools, LangGraph, RAG, neural networks, machine learning, computer vision and OpenCV. No career, hiring, teaching or general business posts."
     },
     {
-      "name": "trend-explainer",
-      "brief": "Explain one current agentic-AI trend for working engineers and connect it to production experience. Pick from: Model Context Protocol (MCP) servers, agent-to-agent (A2A) protocols, context engineering, agent harness engineering, LLM-as-judge evals, agent observability and tracing, computer-use / browser agents, small models and local inference, structured outputs, memory for agents, guardrails, cost/latency optimisation, the forward-deployed engineer role."
+      "name": "langgraph",
+      "brief": "A hands-on LangGraph post: state design, checkpoints, interrupts and human approval, streaming, subgraphs, retries and timeouts, or using MCP tools from a graph. Include a short generic Python snippet using LangGraph's public API, kept simple and plausible. Allowed topics ONLY: LLMs (GPT, Claude, Gemini, open models), AI agents, Model Context Protocol (MCP) and agent tools, LangGraph, RAG, neural networks, machine learning, computer vision and OpenCV. No career, hiring, teaching or general business posts."
+    },
+    {
+      "name": "llm-explainer",
+      "brief": "Explain one LLM concept clearly for engineers: attention, tokenization, embeddings, fine-tuning/LoRA, quantization, reasoning models, context windows and context engineering, structured outputs, function calling in GPT vs Claude, small vs large models, or RAG retrieval and reranking. Use plain language and one concrete example. Allowed topics ONLY: LLMs (GPT, Claude, Gemini, open models), AI agents, Model Context Protocol (MCP) and agent tools, LangGraph, RAG, neural networks, machine learning, computer vision and OpenCV. No career, hiring, teaching or general business posts."
+    },
+    {
+      "name": "neural-nets-cv",
+      "brief": "A neural-network, machine-learning or computer-vision post: backpropagation, CNNs, vision transformers, training tricks, evaluation metrics, OpenCV pipelines (preprocessing, detection, tracking, OpenCV DNN with ONNX models), or vision-language models. Include a short generic Python/OpenCV snippet where it helps. Allowed topics ONLY: LLMs (GPT, Claude, Gemini, open models), AI agents, Model Context Protocol (MCP) and agent tools, LangGraph, RAG, neural networks, machine learning, computer vision and OpenCV. No career, hiring, teaching or general business posts."
     },
     {
       "name": "hot-take",
-      "brief": "A bold, slightly provocative but defensible opinion about building AI agents (the 'crazy' post of the week). Examples of the tone: 'Your multi-agent system should probably be one agent', 'RAG is a search problem wearing an LLM costume', 'Prompt engineering is dead, long live eval engineering'. Argue it with concrete engineering reasons, acknowledge the strongest counter-argument, end with a question that invites replies."
+      "brief": "A bold but defensible opinion about LLMs, AI agents, MCP, LangGraph or computer vision engineering. Argue it with concrete engineering reasons, acknowledge the strongest counter-argument, end with a question for readers. Allowed topics ONLY: LLMs (GPT, Claude, Gemini, open models), AI agents, Model Context Protocol (MCP) and agent tools, LangGraph, RAG, neural networks, machine learning, computer vision and OpenCV. No career, hiring, teaching or general business posts."
     },
     {
       "name": "experiment",
-      "brief": "Design a small, reproducible weekend experiment an engineer could run (e.g. 'what happens when you give an agent 50 tools instead of 5', 'chunk size vs answer quality', 'can a 3B local model route intents as well as a frontier model'). Describe the setup, what to measure, what you'd expect and why, and include runnable-looking Python skeleton code. Clearly frame results as hypotheses to test, never as results already obtained."
-    },
-    {
-      "name": "fde-playbook",
-      "brief": "A practical forward-deployed / applied-AI engineering lesson: taking AI from demo to production inside a real business - gathering real user questions, scoping, stakeholder communication, data access, evals, rollout, handling messy enterprise data. Written as a checklist-style playbook."
+      "brief": "Design a small reproducible weekend experiment about LLMs, agents, RAG, neural networks or OpenCV (e.g. 'chunk size vs answer quality', 'can a small local model route intents', 'OpenCV DNN vs PyTorch inference speed'). Describe the setup, what to measure and expected outcomes, with skeleton Python code. Frame results as hypotheses to test, never as results already obtained. Allowed topics ONLY: LLMs (GPT, Claude, Gemini, open models), AI agents, Model Context Protocol (MCP) and agent tools, LangGraph, RAG, neural networks, machine learning, computer vision and OpenCV. No career, hiring, teaching or general business posts."
     }
   ]
 }
