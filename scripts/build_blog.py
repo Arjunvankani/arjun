@@ -54,7 +54,7 @@ def parse(path: Path):
         "tags": meta.get("tags", []),
         "summary": meta.get("summary", ""),
         "html": body,
-        "minutes": max(1, round(words / 200)),
+        "minutes": max(1, -(-words // 200)),
     }
 
 
@@ -180,7 +180,9 @@ def main():
         (d / "index.html").write_text(page(p["title"] + " | Arjun Vankani", p["summary"], body,
                                            f'{SITE}/blog/{p["slug"]}/', 2), encoding="utf-8")
 
-    alltags = sorted({t for p in posts for t in p["tags"]})
+    from collections import Counter
+    tc = Counter(t for p in posts for t in p["tags"])
+    alltags = [t for t, c in sorted(tc.items(), key=lambda x: (-x[1], x[0])) if c >= 3][:14]
     items = "".join(
         f'<li data-tags="{html.escape("|".join(p["tags"]))}"><a href="{p["slug"]}/index.html"><time>{nice(p["date"])}</time>'
         f'<div><h2>{html.escape(p["title"])}</h2><p>{html.escape(p["summary"])}</p><div class="tg">'
