@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evals before demos: a forward-deployed playbook for shipping AI agents | Arjun Vankani</title><meta name="description" content="AI pilots don&#x27;t die in the demo. They die the week after, on real data. Here&#x27;s the loop I use to take an agent from prototype to something a customer relies on.">
+<meta property="og:title" content="Evals before demos: a forward-deployed playbook for shipping AI agents | Arjun Vankani"><meta property="og:description" content="AI pilots don&#x27;t die in the demo. They die the week after, on real data. Here&#x27;s the loop I use to take an agent from prototype to something a customer relies on.">
+<meta property="og:url" content="https://arjunvankani.github.io/arjun/blog/evals-before-demos-fde-playbook/"><meta property="og:type" content="article"><meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Arjun Vankani - blog" href="https://arjunvankani.github.io/arjun/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+:root{--bg:#0A0F14;--surface:#101823;--surface-2:#0D1420;--line:#1D2A38;--text:#E7EDF3;--muted:#8A9BAD;
+--muted-2:#54677A;--teal:#2DD4BF;--amber:#F5B85C;--mono:'JetBrains Mono',monospace;--display:'Space Grotesk',sans-serif;--body:'Inter',sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(45,212,191,.08),transparent 60%),var(--bg);
+color:var(--text);font-family:var(--body);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--line);padding:18px 0;font-family:var(--mono);font-size:13px}
+header .wrap{display:flex;justify-content:space-between;align-items:center}header a{text-decoration:none;color:var(--muted)}
+header a.home{color:var(--teal)}h1{font-family:var(--display);font-size:clamp(1.9rem,4.5vw,2.6rem);line-height:1.15;margin:56px 0 12px}
+.meta{font-family:var(--mono);font-size:12.5px;color:var(--muted-2);margin-bottom:36px}
+.tag{font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--line);padding:3px 8px;border-radius:5px;margin-right:6px}
+article{font-size:17px;color:#cfd8e1}article h2{font-family:var(--display);color:var(--text);margin-top:42px;font-size:1.4rem}
+article strong{color:var(--text)}article code{font-family:var(--mono);font-size:.88em;background:var(--surface);padding:2px 6px;border-radius:4px}
+article pre{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:16px 18px;overflow-x:auto}
+article pre code{background:none;padding:0}article blockquote{border-left:3px solid var(--teal);margin:0;padding-left:18px;color:var(--muted)}
+.post-list{list-style:none;padding:0;margin:40px 0}.post-list li{border-bottom:1px solid var(--line);padding:22px 0}
+.post-list a{font-family:var(--display);font-size:1.25rem;color:var(--text);text-decoration:none}.post-list a:hover{color:var(--teal)}
+.post-list p{color:var(--muted);margin:6px 0 8px}footer{border-top:1px solid var(--line);margin-top:70px;padding:30px 0 50px;
+font-family:var(--mono);font-size:12px;color:var(--muted-2)}.cta{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-top:50px;color:var(--muted)}
+</style></head><body>
+<header><div class="wrap"><a class="home" href="../../index.html">&#9679; arjun.vankani</a>
+<span><a href="../../blog/index.html">blog</a> &nbsp; <a href="../../feed.xml">rss</a> &nbsp; <a href="../../index.html#contact">hire me</a></span></div></header>
+<main class="wrap"><h1>Evals before demos: a forward-deployed playbook for shipping AI agents</h1><div class="meta">2026-12-16 &middot; 2 min read &nbsp; <span class="tag">#evals</span><span class="tag">#forward-deployed</span><span class="tag">#career</span></div><article><p>Every AI agent looks great in a demo. The demo uses the questions you picked, on the data you cleaned, in the order you rehearsed. The real test comes the week after, when actual users ask actual questions on messy data.</p>
+<p>That gap between "impressive demo" and "thing people depend on" is exactly why forward-deployed engineering has become one of the most in-demand roles in AI. Here's the loop I use to close it.</p>
+<h2>Step 1: Sit with the user before writing a prompt</h2>
+<p>Collect 30–50 real questions, the way users phrase them, before building anything. Not "what would you like the agent to do?" but "show me what you asked last week." These become your first eval set, and they will look nothing like the questions you would have invented.</p>
+<h2>Step 2: Write the eval before the agent</h2>
+<p>For each question, write down what a good answer must contain and what it must never contain. Some checks are exact (the right number, the right SQL table). Some need an LLM-as-judge with a tight rubric. Some are behavioural: <em>did it ask for clarification when the question was ambiguous?</em></p>
+<p>Now "is the agent good?" has an answer that's a number, not a vibe.</p>
+<h2>Step 3: Build the smallest thing that passes</h2>
+<p>Start with one model, one prompt, one tool. Run the evals. Only add complexity — a router, a second agent, re-ranking, fine-tuning — when a specific group of failing cases demands it. Most agents I've seen are over-engineered for cases nobody has tested.</p>
+<h2>Step 4: Ship with guardrails and tracing</h2>
+<p>Before real users touch it: input and output guardrails, structured logging of every step (route chosen, documents retrieved, tool calls, latency, cost), and a thumbs-up / thumbs-down in the UI. Tracing is what turns a user's "it gave a weird answer" into a reproducible test case.</p>
+<h2>Step 5: Turn every failure into a test</h2>
+<p>This is the loop that compounds. Every bad answer from production gets triaged into: retrieval missed, wrong route, bad tool parameters, or model reasoning. Then it joins the eval set. After a few weeks the eval set reflects reality far better than anything you could have designed up front.</p>
+<h2>Why this matters for the job</h2>
+<p>When I look at what companies hiring AI engineers ask for now, the pattern is consistent: agents, evals, RAG, tool use, and the ability to deploy into messy real-world systems. Model knowledge is table stakes. The rare skill is taking an agent from "works on my laptop" to "works for the customer" — and being able to prove it with numbers.</p>
+<p>Demos get meetings. Evals get production.</p></article><div class="cta">I'm Arjun, an AI engineer building multi-agent systems, RAG and evals in production. Open to <strong>AI Agent / ML / Forward-Deployed Engineer</strong> roles. <a href="../../index.html#contact">Get in touch &rarr;</a></div></main>
+<footer><div class="wrap">&copy; 2026 Arjun Vankani &middot; Agentic AI Engineer &middot; <a href="../../index.html">portfolio</a></div></footer>
+</body></html>
