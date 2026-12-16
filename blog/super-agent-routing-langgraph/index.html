@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One router to rule them all: what I learned building a multi-agent Super Agent | Arjun Vankani</title><meta name="description" content="Routing is the most underrated part of a multi-agent system. Here&#x27;s how a Super Agent decides which specialist gets the request, and what breaks when it guesses wrong.">
+<meta property="og:title" content="One router to rule them all: what I learned building a multi-agent Super Agent | Arjun Vankani"><meta property="og:description" content="Routing is the most underrated part of a multi-agent system. Here&#x27;s how a Super Agent decides which specialist gets the request, and what breaks when it guesses wrong.">
+<meta property="og:url" content="https://arjunvankani.github.io/arjun/blog/super-agent-routing-langgraph/"><meta property="og:type" content="article"><meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Arjun Vankani - blog" href="https://arjunvankani.github.io/arjun/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+:root{--bg:#0A0F14;--surface:#101823;--surface-2:#0D1420;--line:#1D2A38;--text:#E7EDF3;--muted:#8A9BAD;
+--muted-2:#54677A;--teal:#2DD4BF;--amber:#F5B85C;--mono:'JetBrains Mono',monospace;--display:'Space Grotesk',sans-serif;--body:'Inter',sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(45,212,191,.08),transparent 60%),var(--bg);
+color:var(--text);font-family:var(--body);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--line);padding:18px 0;font-family:var(--mono);font-size:13px}
+header .wrap{display:flex;justify-content:space-between;align-items:center}header a{text-decoration:none;color:var(--muted)}
+header a.home{color:var(--teal)}h1{font-family:var(--display);font-size:clamp(1.9rem,4.5vw,2.6rem);line-height:1.15;margin:56px 0 12px}
+.meta{font-family:var(--mono);font-size:12.5px;color:var(--muted-2);margin-bottom:36px}
+.tag{font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--line);padding:3px 8px;border-radius:5px;margin-right:6px}
+article{font-size:17px;color:#cfd8e1}article h2{font-family:var(--display);color:var(--text);margin-top:42px;font-size:1.4rem}
+article strong{color:var(--text)}article code{font-family:var(--mono);font-size:.88em;background:var(--surface);padding:2px 6px;border-radius:4px}
+article pre{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:16px 18px;overflow-x:auto}
+article pre code{background:none;padding:0}article blockquote{border-left:3px solid var(--teal);margin:0;padding-left:18px;color:var(--muted)}
+.post-list{list-style:none;padding:0;margin:40px 0}.post-list li{border-bottom:1px solid var(--line);padding:22px 0}
+.post-list a{font-family:var(--display);font-size:1.25rem;color:var(--text);text-decoration:none}.post-list a:hover{color:var(--teal)}
+.post-list p{color:var(--muted);margin:6px 0 8px}footer{border-top:1px solid var(--line);margin-top:70px;padding:30px 0 50px;
+font-family:var(--mono);font-size:12px;color:var(--muted-2)}.cta{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-top:50px;color:var(--muted)}
+</style></head><body>
+<header><div class="wrap"><a class="home" href="../../index.html">&#9679; arjun.vankani</a>
+<span><a href="../../blog/index.html">blog</a> &nbsp; <a href="../../feed.xml">rss</a> &nbsp; <a href="../../index.html#contact">hire me</a></span></div></header>
+<main class="wrap"><h1>One router to rule them all: what I learned building a multi-agent Super Agent</h1><div class="meta">2026-12-14 &middot; 3 min read &nbsp; <span class="tag">#agentic-ai</span><span class="tag">#langgraph</span><span class="tag">#architecture</span></div><article><p>Most multi-agent demos spend 90% of their effort on the specialists: the RAG agent, the SQL agent, the image agent. In production I learned the opposite lesson. <strong>The router is the product.</strong> If it sends a question to the wrong specialist, nothing downstream can save the answer.</p>
+<p>At work I build a "Super Agent" for a marketing platform: one entry point that takes a user's message and hands it to the right specialist — a documentation RAG agent, a text-to-SQL agent for campaign data, and a set of tool agents for things like survey creation, tagline generation and campaign setup. Here's what that taught me.</p>
+<h2>1. Treat routing as classification, not conversation</h2>
+<p>The first version let the LLM "decide what to do" in free text. It worked in demos and failed on Monday mornings. Now the router is a structured step: the model must return a typed decision — <code>{agent, confidence, reason, extracted_params}</code> — validated against a schema before anything runs.</p>
+<p>In LangGraph terms that's a single node whose output drives a conditional edge:</p>
+<pre><code class="language-python">def route(state: AgentState) -&gt; str:
+    decision = state[&quot;route&quot;]
+    if decision.confidence &lt; 0.6:
+        return &quot;clarify&quot;          # ask the user, don't guess
+    return decision.agent          # &quot;rag&quot; | &quot;sql&quot; | &quot;campaign_tools&quot; | ...
+
+graph.add_conditional_edges(&quot;router&quot;, route, {
+    &quot;rag&quot;: &quot;rag_agent&quot;,
+    &quot;sql&quot;: &quot;sql_agent&quot;,
+    &quot;campaign_tools&quot;: &quot;tool_agent&quot;,
+    &quot;clarify&quot;: &quot;clarifier&quot;,
+})
+</code></pre>
+<p>The <code>clarify</code> branch matters more than any specialist. A short follow-up question costs a few seconds. A confident wrong answer costs trust.</p>
+<h2>2. Give the router the business context, not just the message</h2>
+<p>"Show me how my campaign did" means SQL. "How do I set up a campaign?" means docs. "Make me a campaign for Diwali" means tools. The words overlap heavily. What separates them is <em>intent plus context</em>: which page the user is on, what they did last, what data they have access to. Passing a small, structured context block into the router improved routing far more than prompt tweaks did.</p>
+<p>This is what people now call <strong>context engineering</strong>: deciding what the model gets to see, not just what you tell it to do.</p>
+<h2>3. Every specialist owns its own guardrails</h2>
+<p>A single global guardrail is too blunt. The SQL agent needs read-only enforcement and table allow-lists. The RAG agent needs a "say I don't know when retrieval is empty" rule. Tool agents need parameter validation before they touch an external API. Putting guardrails <em>inside</em> each specialist keeps them specific and testable.</p>
+<h2>4. Log the route, then build evals from the logs</h2>
+<p>The most valuable dataset I have isn't the documentation. It's the log of <code>(message, context, chosen_agent, user_feedback)</code>. Misroutes turn into eval cases. Every change to the router prompt or model now runs against that set before it ships. Routing accuracy is a number I can watch instead of a feeling.</p>
+<h2>The takeaway</h2>
+<p>If you're building multi-agent systems, start with the router:</p>
+<ul>
+<li>make its output structured and validated,</li>
+<li>give it a way to say "I'm not sure",</li>
+<li>feed it context, not just text,</li>
+<li>and turn every misroute into a test.</li>
+</ul>
+<p>The specialists are where the impressive demos live. The router decides whether anyone gets to see them.</p></article><div class="cta">I'm Arjun, an AI engineer building multi-agent systems, RAG and evals in production. Open to <strong>AI Agent / ML / Forward-Deployed Engineer</strong> roles. <a href="../../index.html#contact">Get in touch &rarr;</a></div></main>
+<footer><div class="wrap">&copy; 2026 Arjun Vankani &middot; Agentic AI Engineer &middot; <a href="../../index.html">portfolio</a></div></footer>
+</body></html>
