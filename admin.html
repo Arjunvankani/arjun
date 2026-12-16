@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Blog editor · Arjun Vankani</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+:root{--paper:#F4F7FB;--white:#fff;--ink:#121F35;--slate:#5B6B82;--faint:#A7B3C4;--line:#DCE3EE;--cobalt:#2B59FF;--cobalt-2:#DDE6FF;--amber:#F5A524;--amber-2:#FFF0D3;--mint:#13B88A;--rose:#E4485C;
+--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15.5px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--cobalt)}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px;border-radius:6px}
+button{font:600 14.5px var(--body);cursor:pointer;border-radius:999px;border:1.5px solid var(--ink);background:var(--white);color:var(--ink);padding:8px 15px}
+button.main{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+button.main:hover{background:var(--ink);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{font:400 15px var(--body);color:var(--ink);background:var(--white);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input:focus,textarea:focus{border-color:var(--cobalt);outline:0}
+label{display:block;font-weight:600;font-size:13.5px;margin:0 0 5px}
+.hint{font-size:13px;color:var(--slate);margin:5px 0 0}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;border-bottom:1.5px solid var(--ink);background:var(--white);position:sticky;top:0;z-index:5}
+header h1{font:800 20px var(--display);margin:0;letter-spacing:-.02em}
+header .r{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--slate)}
+#status{font-size:14px}
+#status.ok{color:var(--mint)}#status.err{color:var(--rose)}
+
+/* sign-in */
+#signin{max-width:620px;margin:60px auto;background:var(--white);border:1.5px solid var(--ink);border-radius:22px;padding:28px;box-shadow:8px 8px 0 var(--ink)}
+#signin h2{font:800 1.8rem/1.1 var(--display);letter-spacing:-.03em;margin:0 0 10px}
+#signin ol{padding-left:20px;color:var(--slate)}#signin li{margin:4px 0}
+#signin .row{display:flex;gap:10px;margin-top:16px}
+#signin .remember{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px;font-size:14px}
+#signin .remember input{width:auto}
+
+/* app */
+#app{display:none;grid-template-columns:330px minmax(0,1fr);min-height:calc(100vh - 62px)}
+aside{border-right:1.5px solid var(--line);background:var(--white);display:flex;flex-direction:column;min-height:0}
+aside .top{padding:14px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+#list{list-style:none;margin:0;padding:0;overflow:auto;flex:1;max-height:calc(100vh - 190px)}
+#list li button{all:unset;display:block;width:100%;box-sizing:border-box;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+#list li button:hover{background:var(--paper)}
+#list li button[aria-current=true]{background:var(--cobalt-2)}
+#list .t{font-weight:600;font-size:14.5px;line-height:1.3}
+#list .m{font-size:12.5px;color:var(--slate);margin-top:3px}
+#list .draft{color:var(--amber);font-weight:600}
+main{padding:22px 26px 60px;min-width:0}
+.empty{color:var(--slate);margin-top:60px;text-align:center}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.field{margin-top:14px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;margin-top:16px}
+.chk input{width:auto}
+.tabs{display:flex;gap:6px;margin:20px 0 8px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#body{min-height:460px;font:400 14.5px/1.6 var(--mono);resize:vertical}
+#preview{display:none;background:var(--white);border:1.5px solid var(--line);border-radius:12px;padding:6px 26px 20px;min-height:460px;font-size:17px;line-height:1.7}
+#preview h2{font:800 1.5rem var(--display)}#preview pre{background:var(--ink);color:#E6ECF5;padding:14px;border-radius:10px;overflow:auto}
+#preview code{font-family:var(--mono);font-size:.88em}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;padding-top:16px;border-top:1.5px dashed var(--line)}
+.bar .sp{flex:1}
+.path{font:400 12.5px var(--mono);color:var(--slate)}
+@media (max-width:860px){#app{grid-template-columns:1fr}aside{max-height:none;border-right:0;border-bottom:1.5px solid var(--line)}#list{max-height:260px}.grid,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Blog editor</h1>
+  <div class="r"><span id="status" role="status" aria-live="polite"></span><a href="blog/index.html" target="_blank" rel="noopener">View blog</a><button type="button" id="signout" hidden>Sign out</button></div>
+</header>
+
+<section id="signin" aria-labelledby="si-h">
+  <h2 id="si-h">Connect to your GitHub repository</h2>
+  <p>This editor saves posts straight to <b>Arjunvankani/arjun</b>. The site rebuilds itself about a minute after each save. It needs a GitHub token that only you have:</p>
+  <ol>
+    <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a>.</li>
+    <li>Repository access: <b>Only select repositories → arjun</b>.</li>
+    <li>Permissions: <b>Contents → Read and write</b>. Nothing else.</li>
+    <li>Generate, copy it and paste it below.</li>
+  </ol>
+  <label for="tok">GitHub token</label>
+  <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+  <label class="remember"><input type="checkbox" id="remember"> Remember on this browser</label>
+  <p class="hint">The token stays in this browser and is sent only to api.github.com. Leave "remember" off on shared computers.</p>
+  <div class="row"><button class="main" type="button" id="connect">Connect</button></div>
+</section>
+
+<div id="app">
+  <aside>
+    <div class="top">
+      <button class="main" type="button" id="new">New post</button>
+      <label class="sr" for="q" style="position:absolute;left:-9999px">Search posts</label>
+      <input id="q" type="search" placeholder="Search posts">
+    </div>
+    <ul id="list" aria-label="Posts"></ul>
+  </aside>
+  <main id="editor">
+    <p class="empty" id="empty">Pick a post on the left, or start a new one.</p>
+    <form id="form" hidden autocomplete="off">
+      <div class="grid">
+        <div><label for="f-title">Title</label><input id="f-title" required></div>
+        <div><label for="f-date">Date</label><input id="f-date" type="date" required></div>
+      </div>
+      <div class="field"><label for="f-summary">Summary</label><input id="f-summary"><p class="hint">Shown on the blog list and in link previews.</p></div>
+      <div class="grid2">
+        <div><label for="f-tags">Tags</label><input id="f-tags" placeholder="agentic-ai, mcp, langgraph"><p class="hint">Separate with commas.</p></div>
+        <div><label for="f-slug">Web address</label><input id="f-slug" pattern="[a-z0-9-]+"><p class="hint">Lowercase words and dashes. Fixed after first save.</p></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="f-draft"> Hidden (draft): saved but not shown on the site</label>
+      <div class="tabs" role="group" aria-label="Editor view">
+        <button type="button" id="t-write" aria-pressed="true">Write</button>
+        <button type="button" id="t-preview" aria-pressed="false">Preview</button>
+      </div>
+      <label class="sr" for="body" style="position:absolute;left:-9999px">Post text (Markdown)</label>
+      <textarea id="body" spellcheck="true"></textarea>
+      <div id="preview"></div>
+      <div class="bar">
+        <span class="path" id="path"></span><span class="sp"></span>
+        <a id="live" target="_blank" rel="noopener" hidden>Open live post</a>
+        <button type="button" id="revert">Discard changes</button>
+        <button class="main" type="submit" id="save">Save and publish</button>
+      </div>
+    </form>
+  </main>
+</div>
+
+<script>
+(() => {
+const OWNER = 'Arjunvankani', REPO = 'arjun', BRANCH = 'main', DIR = 'posts';
+const SITE = 'https://arjunvankani.github.io/arjun';
+const $ = s => document.querySelector(s);
+const store = { get: () => { try { return sessionStorage.getItem('gh_tok') || localStorage.getItem('gh_tok'); } catch { return null; } },
+  set: (t, keep) => { try { (keep ? localStorage : sessionStorage).setItem('gh_tok', t); } catch {} },
+  clear: () => { try { sessionStorage.removeItem('gh_tok'); localStorage.removeItem('gh_tok'); } catch {} } };
+let token = null, posts = [], current = null, original = '';
+
+const status = (msg, kind = '') => { const s = $('#status'); s.textContent = msg; s.className = kind; };
+const b64 = s => { const bytes = new TextEncoder().encode(s); let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
+const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
+
+async function gh(path, opts = {}){
+  const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/${path}`, { ...opts,
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) } });
+  if (!r.ok){ let m = r.statusText; try { m = (await r.json()).message || m; } catch {}
+    const e = new Error(r.status === 401 ? 'GitHub did not accept the token. Check it and connect again.' : r.status === 403 || r.status === 404 ? 'The token cannot reach the arjun repository. Give it Contents: read and write on arjun.' : r.status === 409 ? 'This post changed on GitHub since you opened it. Reload the post and try again.' : m);
+    e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+
+/* front matter */
+function parse(text){
+  const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const meta = { title:'', date:'', tags:[], summary:'', draft:false }; let body = text;
+  if (m){ body = m[2].replace(/^\n/, '');
+    for (const line of m[1].split('\n')){ const i = line.indexOf(':'); if (i < 0) continue;
+      const k = line.slice(0, i).trim(); let v = line.slice(i + 1).trim();
+      if (k === 'tags'){ meta.tags = v.replace(/^\[|\]$/g, '').split(',').map(t => t.trim().replace(/^["']|["']$/g, '')).filter(Boolean); }
+      else if (k === 'draft'){ meta.draft = v.toLowerCase() === 'true'; }
+      else { if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1); meta[k] = v; } } }
+  return { meta, body };
+}
+const q = s => '"' + String(s).replace(/"/g, '”') + '"';
+function serialize(meta, body){
+  const tags = meta.tags.length ? '[' + meta.tags.join(', ') + ']' : '[]';
+  return `---\ntitle: ${q(meta.title)}\ndate: ${meta.date}\ntags: ${tags}\nsummary: ${q(meta.summary)}\n` + (meta.draft ? 'draft: true\n' : '') + `---\n\n${body.trim()}\n`;
+}
+const slugOf = name => name.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
+const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'post';
+
+/* list */
+async function loadList(){
+  status('Loading posts…');
+  const files = (await gh(`contents/${DIR}?ref=${BRANCH}`)).filter(f => f.name.endsWith('.md'));
+  posts = await Promise.all(files.map(async f => { const d = await gh(`contents/${encodeURIComponent(DIR)}/${encodeURIComponent(f.name)}?ref=${BRANCH}`);
+    const text = unb64(d.content); const { meta } = parse(text); return { name: f.name, sha: d.sha, text, meta }; }));
+  posts.sort((a, b) => (b.meta.date || '').localeCompare(a.meta.date || '') || a.meta.title.localeCompare(b.meta.title));
+  renderList(); status(`${posts.length} post${posts.length === 1 ? "" : "s"}`, "ok");
+}
+function renderList(){
+  const term = $('#q').value.trim().toLowerCase();
+  $('#list').innerHTML = '';
+  posts.filter(p => !term || (p.meta.title + ' ' + p.meta.tags.join(' ')).toLowerCase().includes(term)).forEach(p => {
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('aria-current', current && current.name === p.name ? 'true' : 'false');
+    b.innerHTML = `<div class="t"></div><div class="m"></div>`;
+    b.querySelector('.t').textContent = p.meta.title || p.name;
+    b.querySelector('.m').innerHTML = `${p.meta.date || 'no date'}${p.meta.draft ? ' · <span class="draft">hidden</span>' : ''}`;
+    b.addEventListener('click', () => open(p)); li.appendChild(b); $('#list').appendChild(li);
+  });
+}
+
+/* editor */
+function fill(meta, body, isNew){
+  $('#f-title').value = meta.title; $('#f-date').value = meta.date; $('#f-summary').value = meta.summary;
+  $('#f-tags').value = meta.tags.join(', '); $('#f-draft').checked = meta.draft; $('#body').value = body;
+  $('#f-slug').value = isNew ? '' : slugOf(current.name); $('#f-slug').readOnly = !isNew;
+  $('#empty').hidden = true; $('#form').hidden = false; setView('write');
+  $('#path').textContent = isNew ? 'New post, not saved yet' : `${DIR}/${current.name}`;
+  const live = $('#live'); live.hidden = isNew || meta.draft; if (!isNew) live.href = `${SITE}/blog/${slugOf(current.name)}/`;
+  original = snapshot();
+}
+const readForm = () => ({ title: $('#f-title').value.trim(), date: $('#f-date').value, summary: $('#f-summary').value.trim(),
+  tags: $('#f-tags').value.split(',').map(t => slugify(t)).filter(t => t && t !== 'post'), draft: $('#f-draft').checked });
+const snapshot = () => JSON.stringify([readForm(), $('#body').value, $('#f-slug').value]);
+const dirty = () => !$('#form').hidden && snapshot() !== original;
+function open(p){ if (dirty() && !confirm('Discard your unsaved changes?')) return;
+  current = p; const { meta, body } = parse(p.text); fill(meta, body, false); renderList(); }
+$('#new').addEventListener('click', () => { if (dirty() && !confirm('Discard your unsaved changes?')) return;
+  current = null; const today = new Date(Date.now() + 5.5*3600e3).toISOString().slice(0,10);
+  fill({ title:'', date: today, tags:[], summary:'', draft:true }, '## First heading\n\nStart writing here.', true); renderList(); $('#f-title').focus(); });
+$('#f-title').addEventListener('input', () => { if (!current && !$('#f-slug').dataset.touched) $('#f-slug').value = slugify($('#f-title').value); });
+$('#f-slug').addEventListener('input', () => $('#f-slug').dataset.touched = '1');
+$('#revert').addEventListener('click', () => { if (current) open(current); else { $('#form').hidden = true; $('#empty').hidden = false; } });
+$('#f-draft').addEventListener('change', () => { if (current) $('#live').hidden = $('#f-draft').checked; });
+
+function setView(v){ const w = v === 'write';
+  $('#t-write').setAttribute('aria-pressed', w); $('#t-preview').setAttribute('aria-pressed', !w);
+  $('#body').style.display = w ? '' : 'none'; $('#preview').style.display = w ? 'none' : 'block';
+  if (!w) $('#preview').innerHTML = (window.marked ? marked.parse($('#body').value) : '<pre>' + $('#body').value.replace(/</g,'&lt;') + '</pre>'); }
+$('#t-write').addEventListener('click', () => setView('write'));
+$('#t-preview').addEventListener('click', () => setView('preview'));
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault(); const meta = readForm();
+  if (!meta.title || !meta.date){ status('Add a title and a date before saving.', 'err'); return; }
+  const btn = $('#save'); btn.disabled = true; status('Saving…');
+  try {
+    const text = serialize(meta, $('#body').value);
+    let name, sha;
+    if (current){ name = current.name; sha = current.sha; }
+    else { const slug = slugify($('#f-slug').value || meta.title);
+      if (posts.some(p => slugOf(p.name) === slug)) throw new Error(`A post with the address "${slug}" already exists. Change the web address.`);
+      name = `${meta.date}-${slug}.md`; }
+    const res = await gh(`contents/${DIR}/${encodeURIComponent(name)}`, { method: 'PUT', body: JSON.stringify({
+      message: `blog: ${current ? 'edit' : 'add'} "${meta.title}"`, content: b64(text), branch: BRANCH, ...(sha ? { sha } : {}) }) });
+    const saved = { name, sha: res.content.sha, text, meta };
+    if (current){ posts[posts.indexOf(current)] = saved; } else posts.unshift(saved);
+    current = saved; posts.sort((a, b) => (b.meta.date || '').localeCompare(a.meta.date || ''));
+    fill(meta, $('#body').value, false); renderList();
+    status(meta.draft ? 'Saved as hidden.' : 'Saved. Live in about a minute.', 'ok');
+  } catch (err){ status(err.message, 'err'); }
+  finally { btn.disabled = false; }
+});
+addEventListener('beforeunload', e => { if (dirty()){ e.preventDefault(); e.returnValue = ''; } });
+$('#q').addEventListener('input', renderList);
+
+/* sign-in */
+async function start(t, keep){
+  token = t; status('Connecting…');
+  try { await gh(''); if (keep !== undefined) store.set(t, keep);
+    $('#signin').style.display = 'none'; $('#app').style.display = 'grid'; $('#signout').hidden = false; await loadList(); }
+  catch (err){ token = null; store.clear(); $('#signin').style.display = ''; $('#app').style.display = 'none'; status(err.message, 'err'); }
+}
+$('#connect').addEventListener('click', () => { const t = $('#tok').value.trim(); if (!t){ status('Paste your token first.', 'err'); return; } start(t, $('#remember').checked); });
+$('#tok').addEventListener('keydown', e => { if (e.key === 'Enter') $('#connect').click(); });
+$('#signout').addEventListener('click', () => { store.clear(); location.reload(); });
+const saved = store.get(); if (saved) start(saved);
+})();
+</script>
+</body>
+</html>

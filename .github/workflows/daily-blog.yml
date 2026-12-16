@@ -11,6 +11,10 @@ on:
   push:
     paths: ["posts/**"]
 
+concurrency:
+  group: blog-build
+  cancel-in-progress: false
+
 permissions:
   contents: write
   pull-requests: write
@@ -47,6 +51,7 @@ jobs:
           git diff --cached --quiet && echo "nothing new" && exit 0
           TITLE=$(ls -t posts/*.md | head -1 | xargs grep -m1 '^title:' | sed 's/^title: *//; s/"//g')
           git commit -m "blog: ${TITLE:-$(date -u +%F) post}"
+          git pull --rebase origin main
           git push
 
       - name: Or open a pull request for review
