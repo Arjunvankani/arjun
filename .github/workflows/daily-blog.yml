@@ -40,11 +40,13 @@ jobs:
       - name: Publish directly
         if: vars.BLOG_MODE != 'pr' || github.event_name == 'push'
         run: |
-          git config user.name  "arjun-blog-bot"
-          git config user.email "actions@users.noreply.github.com"
+          # Committed as Arjun so each published post shows on his contribution graph
+          git config user.name  "Arjun Vankani"
+          git config user.email "vankaniarjun0103@gmail.com"
           git add posts blog feed.xml
           git diff --cached --quiet && echo "nothing new" && exit 0
-          git commit -m "blog: $(date -u +%F) post"
+          TITLE=$(ls -t posts/*.md | head -1 | xargs grep -m1 '^title:' | sed 's/^title: *//; s/"//g')
+          git commit -m "blog: ${TITLE:-$(date -u +%F) post}"
           git push
 
       - name: Or open a pull request for review
