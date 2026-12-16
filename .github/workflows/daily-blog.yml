@@ -1,12 +1,12 @@
 name: daily-blog
 
-# Writes one new post every day at 09:12 IST (03:42 UTC), rebuilds the blog + RSS feed, and publishes.
+# Writes one new post every morning, scheduled 08:45 IST (03:15 UTC) so it is live by about 9:00 IST, rebuilds the blog + RSS feed, and publishes.
 # Setup: repo Settings -> Secrets and variables -> Actions -> add GEMINI_API_KEY (or ANTHROPIC_API_KEY / OPENAI_API_KEY).
 # Review-first mode: add a repository *variable* BLOG_MODE = pr  -> each post arrives as a pull request instead.
 
 on:
   schedule:
-    - cron: "42 3 * * *"
+    - cron: "15 3 * * *"
   workflow_dispatch:
   push:
     paths: ["posts/**"]
