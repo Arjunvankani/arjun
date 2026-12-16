@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "evals-before-demos-fde-playbook",
+    "title": "Evals before demos: a forward-deployed playbook for shipping AI agents",
+    "date": "2026-12-16",
+    "tags": [
+      "evals",
+      "forward-deployed",
+      "career"
+    ],
+    "summary": "AI pilots don't die in the demo. They die the week after, on real data. Here's the loop I use to take an agent from prototype to something a customer relies on.",
+    "minutes": 2
+  },
+  {
+    "slug": "text-to-sql-agent-guardrails",
+    "title": "Text-to-SQL agents business users can actually trust",
+    "date": "2026-12-15",
+    "tags": [
+      "sql-agent",
+      "guardrails",
+      "production"
+    ],
+    "summary": "Turning natural language into SQL is easy to demo and hard to trust. These are the guardrails that made a SQL agent safe enough for non-technical users.",
+    "minutes": 2
+  },
+  {
+    "slug": "super-agent-routing-langgraph",
+    "title": "One router to rule them all: what I learned building a multi-agent Super Agent",
+    "date": "2026-12-14",
+    "tags": [
+      "agentic-ai",
+      "langgraph",
+      "architecture"
+    ],
+    "summary": "Routing is the most underrated part of a multi-agent system. Here's how a Super Agent decides which specialist gets the request, and what breaks when it guesses wrong.",
+    "minutes": 3
+  }
+]
