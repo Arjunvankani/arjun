@@ -178,18 +178,6 @@
     "minutes": 2
   },
   {
-    "slug": "fully-local-rag-ollama-faiss",
-    "title": "A fully local RAG server with Ollama and FAISS",
-    "date": "2026-12-16",
-    "tags": [
-      "rag",
-      "experiment",
-      "privacy"
-    ],
-    "summary": "Notes from AI-Network, a RAG server where the model, embeddings and documents never leave the machine.",
-    "minutes": 2
-  },
-  {
     "slug": "function-calling-gpt-claude-compared",
     "title": "Function calling in GPT and Claude: same idea, different details",
     "date": "2026-12-16",
@@ -637,5 +625,17 @@
     ],
     "summary": "Routing is the most underrated part of a multi-agent system. Here's how a Super Agent decides which specialist gets the request, and what breaks when it guesses wrong.",
     "minutes": 3
+  },
+  {
+    "slug": "fully-local-rag-ollama-faiss",
+    "title": "A fully local RAG server with Ollama and FAISS",
+    "date": "2026-12-13",
+    "tags": [
+      "rag",
+      "experiment",
+      "privacy"
+    ],
+    "summary": "Notes from AI-Network, a RAG server where the model, embeddings and documents never leave the machine.",
+    "minutes": 2
   }
 ]
