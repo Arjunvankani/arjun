@@ -24,18 +24,6 @@
     "minutes": 2
   },
   {
-    "slug": "agent-news-december-2026",
-    "title": "Agent news this month: identity, memory, model routing and agent UIs",
-    "date": "2026-12-16",
-    "tags": [
-      "agentic-ai",
-      "news",
-      "mcp"
-    ],
-    "summary": "A quick read of December 2026's agent announcements and the trend behind them: agents are becoming enterprise infrastructure.",
-    "minutes": 2
-  },
-  {
     "slug": "backpropagation-intuition",
     "title": "Backpropagation, the intuition I wish I'd had first",
     "date": "2026-12-16",
@@ -80,18 +68,6 @@
       "security"
     ],
     "summary": "Agents that click and type through real interfaces can automate anything with a screen. Here's when they make sense.",
-    "minutes": 2
-  },
-  {
-    "slug": "context-engineering-not-prompt-engineering",
-    "title": "Context engineering is the new prompt engineering",
-    "date": "2026-12-16",
-    "tags": [
-      "llm",
-      "agentic-ai",
-      "prompt-engineering"
-    ],
-    "summary": "For agents, what you put in the model's context window matters more than how you word the instructions.",
     "minutes": 2
   },
   {
@@ -636,6 +612,30 @@
       "explainer"
     ],
     "summary": "An embedding turns text or images into a list of numbers where similar meanings sit close together.",
+    "minutes": 2
+  },
+  {
+    "slug": "context-engineering-not-prompt-engineering",
+    "title": "Context engineering is the new prompt engineering",
+    "date": "2026-12-09",
+    "tags": [
+      "llm",
+      "agentic-ai",
+      "prompt-engineering"
+    ],
+    "summary": "For agents, what you put in the model's context window matters more than how you word the instructions.",
+    "minutes": 2
+  },
+  {
+    "slug": "agent-news-december-2026",
+    "title": "Agent news this month: identity, memory, model routing and agent UIs",
+    "date": "2026-12-08",
+    "tags": [
+      "agentic-ai",
+      "news",
+      "mcp"
+    ],
+    "summary": "A quick read of December 2026's agent announcements and the trend behind them: agents are becoming enterprise infrastructure.",
     "minutes": 2
   }
 ]
