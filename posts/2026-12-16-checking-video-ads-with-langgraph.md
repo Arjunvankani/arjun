@@ -1,6 +1,6 @@
 ---
 title: "Checking video ads for misleading claims with a LangGraph workflow"
-date: 2026-12-16
+date: 2026-12-12
 tags: [agentic-ai, langgraph, computer-vision]
 summary: "How Brand Guardian turns a video ad into text, finds the relevant ad rules, and flags each risky claim with the rule it breaks."
 ---
