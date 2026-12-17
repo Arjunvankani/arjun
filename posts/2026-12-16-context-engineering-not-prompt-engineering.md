@@ -1,6 +1,6 @@
 ---
 title: "Context engineering is the new prompt engineering"
-date: 2026-12-16
+date: 2026-12-09
 tags: [llm, agentic-ai, prompt-engineering]
 summary: "For agents, what you put in the model's context window matters more than how you word the instructions."
 ---
