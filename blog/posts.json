@@ -48,18 +48,6 @@
     "minutes": 2
   },
   {
-    "slug": "build-your-first-mcp-server",
-    "title": "Building your first MCP server, the boring and correct way",
-    "date": "2026-12-16",
-    "tags": [
-      "mcp",
-      "tools",
-      "tutorial"
-    ],
-    "summary": "A practical checklist for a first MCP server that is safe, well-described and easy for agents to use.",
-    "minutes": 2
-  },
-  {
     "slug": "chunking-is-a-product-decision",
     "title": "Chunking is a product decision, not a preprocessing step",
     "date": "2026-12-16",
@@ -636,6 +624,18 @@
       "computer-vision"
     ],
     "summary": "How Brand Guardian turns a video ad into text, finds the relevant ad rules, and flags each risky claim with the rule it breaks.",
+    "minutes": 2
+  },
+  {
+    "slug": "build-your-first-mcp-server",
+    "title": "Building your first MCP server, the boring and correct way",
+    "date": "2026-12-11",
+    "tags": [
+      "mcp",
+      "tools",
+      "tutorial"
+    ],
+    "summary": "A practical checklist for a first MCP server that is safe, well-described and easy for agents to use.",
     "minutes": 2
   }
 ]
