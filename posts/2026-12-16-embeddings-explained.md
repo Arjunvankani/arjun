@@ -1,6 +1,6 @@
 ---
 title: "Embeddings: the idea behind search, RAG and recommendations"
-date: 2026-12-16
+date: 2026-12-10
 tags: [llm, machine-learning, explainer]
 summary: "An embedding turns text or images into a list of numbers where similar meanings sit close together."
 ---
