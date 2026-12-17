@@ -1,6 +1,6 @@
 ---
 title: "Agent news this month: identity, memory, model routing and agent UIs"
-date: 2026-12-16
+date: 2026-12-08
 tags: [agentic-ai, news, mcp]
 summary: "A quick read of December 2026's agent announcements and the trend behind them: agents are becoming enterprise infrastructure."
 ---
