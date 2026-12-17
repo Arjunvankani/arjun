@@ -60,18 +60,6 @@
     "minutes": 2
   },
   {
-    "slug": "checking-video-ads-with-langgraph",
-    "title": "Checking video ads for misleading claims with a LangGraph workflow",
-    "date": "2026-12-16",
-    "tags": [
-      "agentic-ai",
-      "langgraph",
-      "computer-vision"
-    ],
-    "summary": "How Brand Guardian turns a video ad into text, finds the relevant ad rules, and flags each risky claim with the rule it breaks.",
-    "minutes": 2
-  },
-  {
     "slug": "chunking-is-a-product-decision",
     "title": "Chunking is a product decision, not a preprocessing step",
     "date": "2026-12-16",
@@ -636,6 +624,18 @@
       "privacy"
     ],
     "summary": "Notes from AI-Network, a RAG server where the model, embeddings and documents never leave the machine.",
+    "minutes": 2
+  },
+  {
+    "slug": "checking-video-ads-with-langgraph",
+    "title": "Checking video ads for misleading claims with a LangGraph workflow",
+    "date": "2026-12-12",
+    "tags": [
+      "agentic-ai",
+      "langgraph",
+      "computer-vision"
+    ],
+    "summary": "How Brand Guardian turns a video ad into text, finds the relevant ad rules, and flags each risky claim with the rule it breaks.",
     "minutes": 2
   }
 ]
