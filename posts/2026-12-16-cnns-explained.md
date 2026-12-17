@@ -1,6 +1,6 @@
 ---
 title: "Convolutional neural networks, explained through what each layer sees"
-date: 2026-12-16
+date: 2026-12-10
 tags: [neural-networks, computer-vision, explainer]
 summary: "CNNs learn to see by stacking simple pattern detectors. Here's the intuition behind the architecture that made modern computer vision work."
 ---
