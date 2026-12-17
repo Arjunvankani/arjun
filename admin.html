@@ -42,7 +42,22 @@ header .r{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--sl
 aside{border-right:1.5px solid var(--line);background:var(--white);display:flex;flex-direction:column;min-height:0}
 aside .top{padding:14px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
 #list{list-style:none;margin:0;padding:0;overflow:auto;flex:1;max-height:calc(100vh - 190px)}
-#list li button{all:unset;display:block;width:100%;box-sizing:border-box;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+#list li{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+#list li input{width:auto;margin:0 0 0 14px;flex:none;accent-color:var(--cobalt)}
+#list li button{all:unset;display:block;flex:1;min-width:0;box-sizing:border-box;padding:11px 14px;cursor:pointer}
+#list li.sel{background:var(--amber-2)}
+.selrow{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--slate)}
+.selrow button{all:unset;color:var(--cobalt);cursor:pointer;font-weight:600}
+#bulk{display:none;background:var(--white);border:1.5px solid var(--ink);border-radius:18px;padding:18px 20px;margin-bottom:22px;box-shadow:6px 6px 0 var(--amber)}
+#bulk h2{font:800 1.3rem var(--display);margin:0 0 4px}
+#bulk .sub{color:var(--slate);margin:0 0 14px;font-size:14px}
+#bulk fieldset{border:0;border-top:1px dashed var(--line);margin:0;padding:12px 0}
+#bulk legend{font-weight:700;font-size:14px;padding:0 0 6px}
+#bulk .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#bulk .row input[type=text]{flex:1;min-width:160px}
+#bulk .row label{display:flex;gap:6px;align-items:center;font-weight:400;margin:0}
+#bulk .row label input{width:auto}
+#bulk-log{font-size:13.5px;color:var(--slate);margin-top:8px}
 #list li button:hover{background:var(--paper)}
 #list li button[aria-current=true]{background:var(--cobalt-2)}
 #list .t{font-weight:600;font-size:14.5px;line-height:1.3}
@@ -96,9 +111,25 @@ main{padding:22px 26px 60px;min-width:0}
       <label class="sr" for="q" style="position:absolute;left:-9999px">Search posts</label>
       <input id="q" type="search" placeholder="Search posts">
     </div>
+    <div class="selrow" style="padding:8px 14px;border-bottom:1px solid var(--line)"><span id="selcount">0 selected</span><span><button type="button" id="selall">Select all shown</button> · <button type="button" id="selnone">Clear</button></span></div>
     <ul id="list" aria-label="Posts"></ul>
   </aside>
   <main id="editor">
+    <section id="bulk" aria-labelledby="bulk-h">
+      <h2 id="bulk-h">Change <span id="bulk-n">0</span> posts at once</h2>
+      <p class="sub">Every change below is applied to all ticked posts and published as one update. Dates are edited per post.</p>
+      <fieldset><legend>Tags</legend>
+        <div class="row"><input type="text" id="b-tag" placeholder="tag, e.g. agentic-ai"><button type="button" id="b-tag-add">Add to all</button><button type="button" id="b-tag-rm">Remove from all</button></div>
+      </fieldset>
+      <fieldset><legend>Visibility</legend>
+        <div class="row"><button type="button" id="b-hide">Hide all</button><button type="button" id="b-show">Show all</button></div>
+      </fieldset>
+      <fieldset><legend>Find and replace</legend>
+        <div class="row"><input type="text" id="b-find" placeholder="Find"><input type="text" id="b-repl" placeholder="Replace with"></div>
+        <div class="row" style="margin-top:8px"><label><input type="checkbox" id="b-in-title" checked> Titles</label><label><input type="checkbox" id="b-in-sum" checked> Summaries</label><label><input type="checkbox" id="b-in-body" checked> Post text</label><label><input type="checkbox" id="b-case"> Match case</label><span style="flex:1"></span><button type="button" id="b-replace">Replace in all</button></div>
+      </fieldset>
+      <p id="bulk-log" aria-live="polite"></p>
+    </section>
     <p class="empty" id="empty">Pick a post on the left, or start a new one.</p>
     <form id="form" hidden autocomplete="off">
       <div class="grid">
@@ -137,6 +168,7 @@ const store = { get: () => { try { return sessionStorage.getItem('gh_tok') || lo
   set: (t, keep) => { try { (keep ? localStorage : sessionStorage).setItem('gh_tok', t); } catch {} },
   clear: () => { try { sessionStorage.removeItem('gh_tok'); localStorage.removeItem('gh_tok'); } catch {} } };
 let token = null, posts = [], current = null, original = '';
+const selected = new Set();
 
 const status = (msg, kind = '') => { const s = $('#status'); s.textContent = msg; s.className = kind; };
 const b64 = s => { const bytes = new TextEncoder().encode(s); let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
@@ -188,6 +220,10 @@ function renderList(){
   $('#list').innerHTML = '';
   posts.filter(p => !term || (p.meta.title + ' ' + p.meta.tags.join(' ')).toLowerCase().includes(term)).forEach(p => {
     const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = selected.has(p.name);
+    cb.setAttribute('aria-label', 'Select ' + (p.meta.title || p.name)); li.classList.toggle('sel', cb.checked);
+    cb.addEventListener('change', () => { cb.checked ? selected.add(p.name) : selected.delete(p.name); li.classList.toggle('sel', cb.checked); updateSel(); });
+    li.appendChild(cb);
     b.setAttribute('aria-current', current && current.name === p.name ? 'true' : 'false');
     b.innerHTML = `<div class="t"></div><div class="m"></div>`;
     b.querySelector('.t').textContent = p.meta.title || p.name;
@@ -195,6 +231,53 @@ function renderList(){
     b.addEventListener('click', () => open(p)); li.appendChild(b); $('#list').appendChild(li);
   });
 }
+
+/* bulk changes */
+const shown = () => { const term = $('#q').value.trim().toLowerCase(); return posts.filter(p => !term || (p.meta.title + ' ' + p.meta.tags.join(' ')).toLowerCase().includes(term)); };
+function updateSel(){ const n = selected.size; $('#selcount').textContent = `${n} selected`; $('#bulk-n').textContent = n; $('#bulk').style.display = n ? 'block' : 'none'; }
+$('#selall').addEventListener('click', () => { shown().forEach(p => selected.add(p.name)); renderList(); updateSel(); });
+$('#selnone').addEventListener('click', () => { selected.clear(); renderList(); updateSel(); });
+
+async function commitMany(changes, message){
+  // one commit for all files, via the Git data API
+  const ref = await gh(`git/ref/heads/${BRANCH}`);
+  const base = await gh(`git/commits/${ref.object.sha}`);
+  const tree = await gh('git/trees', { method:'POST', body: JSON.stringify({ base_tree: base.tree.sha,
+    tree: changes.map(c => ({ path: `${DIR}/${c.name}`, mode: '100644', type: 'blob', content: c.text })) }) });
+  const commit = await gh('git/commits', { method:'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [ref.object.sha] }) });
+  await gh(`git/refs/heads/${BRANCH}`, { method:'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+}
+async function bulk(label, fn){
+  const targets = posts.filter(p => selected.has(p.name));
+  if (!targets.length) return;
+  if (dirty() && !confirm('You have unsaved changes in the open post. Continue without them?')) return;
+  const changes = [];
+  for (const p of targets){ const { meta, body } = parse(p.text); const out = fn({ ...meta, tags: [...meta.tags] }, body);
+    if (!out) continue; const text = serialize(out.meta, out.body); if (text !== p.text) changes.push({ name: p.name, text }); }
+  if (!changes.length){ $('#bulk-log').textContent = 'Nothing to change in the selected posts.'; return; }
+  if (!confirm(`${label}: this changes ${changes.length} post${changes.length === 1 ? '' : 's'} and publishes them. Continue?`)) return;
+  document.querySelectorAll('#bulk button').forEach(b => b.disabled = true); status('Publishing changes…');
+  try { await commitMany(changes, `blog: ${label.toLowerCase()} (${changes.length} posts)`);
+    $('#bulk-log').textContent = `${label}: ${changes.length} post${changes.length === 1 ? '' : 's'} updated. Live in about a minute.`;
+    const keep = current && current.name; await loadList(); if (keep){ const p = posts.find(x => x.name === keep); if (p){ current = p; const { meta, body } = parse(p.text); fill(meta, body, false); } }
+    status(`${label}: done`, 'ok'); }
+  catch (err){ status(err.message, 'err'); $('#bulk-log').textContent = 'Nothing was changed: ' + err.message; }
+  finally { document.querySelectorAll('#bulk button').forEach(b => b.disabled = false); }
+}
+const tagVal = () => slugify($('#b-tag').value);
+$('#b-tag-add').addEventListener('click', () => { const t = tagVal(); if (!$('#b-tag').value.trim()) return;
+  bulk(`Add tag "${t}"`, (m, b) => { if (!m.tags.includes(t)) m.tags.push(t); return { meta: m, body: b }; }); });
+$('#b-tag-rm').addEventListener('click', () => { const t = tagVal(); if (!$('#b-tag').value.trim()) return;
+  bulk(`Remove tag "${t}"`, (m, b) => { m.tags = m.tags.filter(x => x !== t); return { meta: m, body: b }; }); });
+$('#b-hide').addEventListener('click', () => bulk('Hide posts', (m, b) => { m.draft = true; return { meta: m, body: b }; }));
+$('#b-show').addEventListener('click', () => bulk('Show posts', (m, b) => { m.draft = false; return { meta: m, body: b }; }));
+$('#b-replace').addEventListener('click', () => {
+  const f = $('#b-find').value, r = $('#b-repl').value; if (!f) { $('#bulk-log').textContent = 'Type the text to find first.'; return; }
+  const re = new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $('#b-case').checked ? 'g' : 'gi');
+  const it = $('#b-in-title').checked, is = $('#b-in-sum').checked, ib = $('#b-in-body').checked;
+  bulk(`Replace "${f}"`, (m, b) => { if (it) m.title = m.title.replace(re, r); if (is) m.summary = m.summary.replace(re, r);
+    return { meta: m, body: ib ? b.replace(re, r) : b }; });
+});
 
 /* editor */
 function fill(meta, body, isNew){
