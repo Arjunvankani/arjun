@@ -1,6 +1,6 @@
 ---
 title: "Chunking is a product decision, not a preprocessing step"
-date: 2026-12-16
+date: 2026-12-06
 tags: [rag, production]
 summary: "How you split documents decides what your RAG system can answer. Treat it like a design choice, not a default setting."
 ---
