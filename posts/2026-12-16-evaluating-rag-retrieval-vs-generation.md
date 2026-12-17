@@ -1,6 +1,6 @@
 ---
 title: "Evaluating RAG: measure retrieval and generation separately"
-date: 2026-12-16
+date: 2026-12-06
 tags: [rag, evals, llm]
 summary: "When a RAG answer is wrong, you need to know whether the search failed or the model did. Separate metrics tell you."
 ---
