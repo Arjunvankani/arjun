@@ -6,7 +6,9 @@ name: daily-blog
 
 on:
   schedule:
-    - cron: "15 3 * * *"
+    - cron: "15 3 * * *"   # 08:45 IST
+    - cron: "50 3 * * *"   # 09:20 IST backup (skips if today's post exists)
+    - cron: "35 4 * * *"   # 10:05 IST backup
   workflow_dispatch:
   push:
     paths: ["posts/**"]

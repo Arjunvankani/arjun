@@ -18,6 +18,7 @@ import os
 import re
 import sys
 import urllib.request
+import urllib.error
 from datetime import date
 from pathlib import Path
 
@@ -65,19 +66,47 @@ summary: "<one sentence hook, max 180 chars>"
 """
 
 
+def _post_json(url, body, headers, tries=4):
+    """POST with retries: busy/overloaded servers (429, 5xx) are retried with backoff."""
+    import time
+    for attempt in range(tries):
+        req = urllib.request.Request(url, data=body, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < tries - 1:
+                wait = 20 * (attempt + 1)
+                print(f"server busy (HTTP {e.code}); retrying in {wait}s")
+                time.sleep(wait)
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt < tries - 1:
+                time.sleep(15)
+                continue
+            raise
+
+
 def call_gemini(prompt):
-    model = os.environ.get("BLOG_MODEL") or "gemini-flash-latest"
+    models = [m for m in [os.environ.get("BLOG_MODEL"), "gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest"] if m]
     body = json.dumps({
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {"maxOutputTokens": 4000},
     }).encode()
-    req = urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        data=body, headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        data = json.load(r)
-    parts = data["candidates"][0]["content"]["parts"]
-    return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    last = None
+    for model in dict.fromkeys(models):
+        try:
+            data = _post_json(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                body, {"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"})
+            parts = data["candidates"][0]["content"]["parts"]
+            print(f"written with {model}")
+            return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        except Exception as e:  # try the next model
+            print(f"{model} failed: {e}")
+            last = e
+    raise last
 
 
 def call_anthropic(prompt):
@@ -110,7 +139,8 @@ def call_openai(prompt):
 
 
 def main():
-    today = date.today()
+    from datetime import datetime, timedelta, timezone
+    today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()  # IST
     if list(POSTS.glob(f"{today.isoformat()}-*.md")):
         print("a post for today already exists; nothing to do")
         return

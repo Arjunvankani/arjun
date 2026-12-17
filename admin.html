@@ -140,11 +140,14 @@ let token = null, posts = [], current = null, original = '';
 
 const status = (msg, kind = '') => { const s = $('#status'); s.textContent = msg; s.className = kind; };
 const b64 = s => { const bytes = new TextEncoder().encode(s); let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
+const cleanTok = t => t.trim().replace(/^(Bearer|token)\s+/i, '').replace(/[^\x21-\x7e]/g, '');
 const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
 
 async function gh(path, opts = {}){
-  const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/${path}`, { ...opts,
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) } });
+  const url = `https://api.github.com/repos/${OWNER}/${REPO}` + (path ? '/' + path : '');
+  let r;
+  try { r = await fetch(url, { ...opts, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', ...(opts.headers || {}) } }); }
+  catch { throw new Error('Could not reach GitHub. Check your internet connection, turn off any ad or privacy blocker for this page, and try again.'); }
   if (!r.ok){ let m = r.statusText; try { m = (await r.json()).message || m; } catch {}
     const e = new Error(r.status === 401 ? 'GitHub did not accept the token. Check it and connect again.' : r.status === 403 || r.status === 404 ? 'The token cannot reach the arjun repository. Give it Contents: read and write on arjun.' : r.status === 409 ? 'This post changed on GitHub since you opened it. Reload the post and try again.' : m);
     e.status = r.status; throw e; }
@@ -255,7 +258,7 @@ async function start(t, keep){
     $('#signin').style.display = 'none'; $('#app').style.display = 'grid'; $('#signout').hidden = false; await loadList(); }
   catch (err){ token = null; store.clear(); $('#signin').style.display = ''; $('#app').style.display = 'none'; status(err.message, 'err'); }
 }
-$('#connect').addEventListener('click', () => { const t = $('#tok').value.trim(); if (!t){ status('Paste your token first.', 'err'); return; } start(t, $('#remember').checked); });
+$('#connect').addEventListener('click', () => { const t = cleanTok($('#tok').value); if (!t){ status('Paste your token first.', 'err'); return; } start(t, $('#remember').checked); });
 $('#tok').addEventListener('keydown', e => { if (e.key === 'Enter') $('#connect').click(); });
 $('#signout').addEventListener('click', () => { store.clear(); location.reload(); });
 const saved = store.get(); if (saved) start(saved);
