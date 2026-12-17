@@ -71,18 +71,6 @@
     "minutes": 2
   },
   {
-    "slug": "cnns-explained",
-    "title": "Convolutional neural networks, explained through what each layer sees",
-    "date": "2026-12-16",
-    "tags": [
-      "neural-networks",
-      "computer-vision",
-      "explainer"
-    ],
-    "summary": "CNNs learn to see by stacking simple pattern detectors. Here's the intuition behind the architecture that made modern computer vision work.",
-    "minutes": 2
-  },
-  {
     "slug": "computer-use-browser-agents",
     "title": "Computer-use and browser agents: powerful, slow, and worth guarding",
     "date": "2026-12-16",
@@ -115,18 +103,6 @@
       "research"
     ],
     "summary": "In hazy weather, re-identification accuracy drops. A U-Net dehazing step in front of the model helped, and taught me about pipeline design.",
-    "minutes": 2
-  },
-  {
-    "slug": "embeddings-explained",
-    "title": "Embeddings: the idea behind search, RAG and recommendations",
-    "date": "2026-12-16",
-    "tags": [
-      "llm",
-      "machine-learning",
-      "explainer"
-    ],
-    "summary": "An embedding turns text or images into a list of numbers where similar meanings sit close together.",
     "minutes": 2
   },
   {
@@ -636,6 +612,30 @@
       "tutorial"
     ],
     "summary": "A practical checklist for a first MCP server that is safe, well-described and easy for agents to use.",
+    "minutes": 2
+  },
+  {
+    "slug": "cnns-explained",
+    "title": "Convolutional neural networks, explained through what each layer sees",
+    "date": "2026-12-10",
+    "tags": [
+      "neural-networks",
+      "computer-vision",
+      "explainer"
+    ],
+    "summary": "CNNs learn to see by stacking simple pattern detectors. Here's the intuition behind the architecture that made modern computer vision work.",
+    "minutes": 2
+  },
+  {
+    "slug": "embeddings-explained",
+    "title": "Embeddings: the idea behind search, RAG and recommendations",
+    "date": "2026-12-10",
+    "tags": [
+      "llm",
+      "machine-learning",
+      "explainer"
+    ],
+    "summary": "An embedding turns text or images into a list of numbers where similar meanings sit close together.",
     "minutes": 2
   }
 ]
