@@ -1,6 +1,6 @@
 ---
 title: "A fully local RAG server with Ollama and FAISS"
-date: 2026-12-16
+date: 2026-12-13
 tags: [rag, experiment, privacy]
 summary: "Notes from AI-Network, a RAG server where the model, embeddings and documents never leave the machine."
 ---
