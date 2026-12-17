@@ -1,6 +1,6 @@
 ---
 title: "Building your first MCP server, the boring and correct way"
-date: 2026-12-16
+date: 2026-12-11
 tags: [mcp, tools, tutorial]
 summary: "A practical checklist for a first MCP server that is safe, well-described and easy for agents to use."
 ---
