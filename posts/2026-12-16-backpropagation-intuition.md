@@ -1,6 +1,6 @@
 ---
 title: "Backpropagation, the intuition I wish I'd had first"
-date: 2026-12-16
+date: 2026-12-07
 tags: [neural-networks, machine-learning, explainer]
 summary: "How a neural network learns, explained as blame being passed backwards through the layers."
 ---
