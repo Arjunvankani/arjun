@@ -1,5 +1,17 @@
 [
   {
+    "slug": "benchmarking-tool-routing-accuracy-against-registry-size",
+    "title": "Benchmarking tool routing accuracy against registry size",
+    "date": "2026-12-17",
+    "tags": [
+      "ai-agents",
+      "benchmarking",
+      "tool-use"
+    ],
+    "summary": "A weekend experiment design to test how tool selection accuracy degrades as your agent's tool registry grows from 5 to 50 tools.",
+    "minutes": 4
+  },
+  {
     "slug": "agent-memory-types",
     "title": "Agent memory: working, episodic and semantic, and what to store",
     "date": "2026-12-16",
