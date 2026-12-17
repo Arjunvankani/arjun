@@ -24,29 +24,6 @@
     "minutes": 2
   },
   {
-    "slug": "backpropagation-intuition",
-    "title": "Backpropagation, the intuition I wish I'd had first",
-    "date": "2026-12-16",
-    "tags": [
-      "neural-networks",
-      "machine-learning",
-      "explainer"
-    ],
-    "summary": "How a neural network learns, explained as blame being passed backwards through the layers.",
-    "minutes": 2
-  },
-  {
-    "slug": "chunking-is-a-product-decision",
-    "title": "Chunking is a product decision, not a preprocessing step",
-    "date": "2026-12-16",
-    "tags": [
-      "rag",
-      "production"
-    ],
-    "summary": "How you split documents decides what your RAG system can answer. Treat it like a design choice, not a default setting.",
-    "minutes": 2
-  },
-  {
     "slug": "clip-search-your-own-photos",
     "title": "Searching your own photo folders by describing them",
     "date": "2026-12-16",
@@ -92,18 +69,6 @@
     ],
     "summary": "AI pilots don't die in the demo. They die the week after, on real data. Here's the loop I use to take an agent from prototype to something a customer relies on.",
     "minutes": 3
-  },
-  {
-    "slug": "evaluating-rag-retrieval-vs-generation",
-    "title": "Evaluating RAG: measure retrieval and generation separately",
-    "date": "2026-12-16",
-    "tags": [
-      "rag",
-      "evals",
-      "llm"
-    ],
-    "summary": "When a RAG answer is wrong, you need to know whether the search failed or the model did. Separate metrics tell you.",
-    "minutes": 2
   },
   {
     "slug": "function-calling-gpt-claude-compared",
@@ -636,6 +601,41 @@
       "mcp"
     ],
     "summary": "A quick read of December 2026's agent announcements and the trend behind them: agents are becoming enterprise infrastructure.",
+    "minutes": 2
+  },
+  {
+    "slug": "backpropagation-intuition",
+    "title": "Backpropagation, the intuition I wish I'd had first",
+    "date": "2026-12-07",
+    "tags": [
+      "neural-networks",
+      "machine-learning",
+      "explainer"
+    ],
+    "summary": "How a neural network learns, explained as blame being passed backwards through the layers.",
+    "minutes": 2
+  },
+  {
+    "slug": "chunking-is-a-product-decision",
+    "title": "Chunking is a product decision, not a preprocessing step",
+    "date": "2026-12-06",
+    "tags": [
+      "rag",
+      "production"
+    ],
+    "summary": "How you split documents decides what your RAG system can answer. Treat it like a design choice, not a default setting.",
+    "minutes": 2
+  },
+  {
+    "slug": "evaluating-rag-retrieval-vs-generation",
+    "title": "Evaluating RAG: measure retrieval and generation separately",
+    "date": "2026-12-06",
+    "tags": [
+      "rag",
+      "evals",
+      "llm"
+    ],
+    "summary": "When a RAG answer is wrong, you need to know whether the search failed or the model did. Separate metrics tell you.",
     "minutes": 2
   }
 ]
