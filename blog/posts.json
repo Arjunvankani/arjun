@@ -1,5 +1,17 @@
 [
   {
+    "slug": "why-every-mutation-tool-in-your-agent-needs-a-dry-run-mode",
+    "title": "Why Every Mutation Tool in Your Agent Needs a Dry-Run Mode",
+    "date": "2026-12-18",
+    "tags": [
+      "ai-agents",
+      "tool-use",
+      "langgraph"
+    ],
+    "summary": "Read-only agent tools fail safely, but state-mutating tools do not. Adding explicit dry-run modes prevents orphaned records and runaway execution loops.",
+    "minutes": 5
+  },
+  {
     "slug": "benchmarking-tool-routing-accuracy-against-registry-size",
     "title": "Benchmarking tool routing accuracy against registry size",
     "date": "2026-12-17",
