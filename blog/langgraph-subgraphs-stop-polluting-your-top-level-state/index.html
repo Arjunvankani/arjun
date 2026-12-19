@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LangGraph Subgraphs: Stop Polluting Your Top-Level State | Arjun Vankani</title><meta name="description" content="Shoving every specialist agent&#x27;s scratchpad into one shared LangGraph state creates invisible bugs. Here is how I isolate child agent state with subgraphs.">
+<meta property="og:title" content="LangGraph Subgraphs: Stop Polluting Your Top-Level State | Arjun Vankani"><meta property="og:description" content="Shoving every specialist agent&#x27;s scratchpad into one shared LangGraph state creates invisible bugs. Here is how I isolate child agent state with subgraphs.">
+<meta property="og:url" content="https://arjunvankani.github.io/arjun/blog/langgraph-subgraphs-stop-polluting-your-top-level-state/"><meta property="og:type" content="article"><meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://arjunvankani.github.io/arjun/images/arjun.jpg"><meta name="theme-color" content="#F4F7FB">
+<link rel="canonical" href="https://arjunvankani.github.io/arjun/blog/langgraph-subgraphs-stop-polluting-your-top-level-state/">
+<link rel="alternate" type="application/rss+xml" title="Arjun Vankani - blog" href="https://arjunvankani.github.io/arjun/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--paper:#F4F7FB;--white:#fff;--ink:#121F35;--slate:#5B6B82;--faint:#A7B3C4;--line:#DCE3EE;
+--cobalt:#2B59FF;--cobalt-2:#DDE6FF;--amber:#F5A524;--amber-2:#FFF0D3;--mint:#13B88A;
+--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:ui-monospace,'SFMono-Regular',Menlo,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.7 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--cobalt)}:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}.narrow{max-width:740px;margin:0 auto}
+#progress{position:fixed;top:0;left:0;height:4px;width:0;background:var(--cobalt);z-index:40}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:76px;gap:12px}
+.mark{white-space:nowrap;font:800 17px var(--display);text-decoration:none;color:var(--ink);background:var(--white);border:1.5px solid var(--ink);border-radius:999px;padding:7px 15px}
+.top nav{display:flex;gap:4px;background:var(--white);border:1.5px solid var(--ink);border-radius:999px;padding:5px}
+.top nav a{text-decoration:none;color:var(--ink);font-size:14.5px;padding:5px 12px;border-radius:999px}
+.top nav a:hover{background:var(--ink);color:var(--paper)}
+.kicker{display:flex;flex-wrap:wrap;gap:8px;margin:58px 0 18px;padding:0;list-style:none}
+.kicker li{font-size:13.5px;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--slate)}
+.kicker li.t{background:var(--cobalt-2);border-color:transparent;color:var(--ink)}
+h1{font:800 clamp(2.2rem,5.6vw,3.9rem)/1.02 var(--display);letter-spacing:-.04em;margin:0 0 22px}
+.lede{font-size:1.2rem;color:var(--slate);margin:0 0 34px;max-width:60ch}
+.byline{display:flex;align-items:center;gap:12px;padding:16px 0;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);margin-bottom:44px;font-size:15px}
+.byline .dot{width:36px;height:36px;border-radius:50%;background:var(--amber);border:1.5px solid var(--ink);display:grid;place-items:center;font:800 14px var(--display)}
+.byline span{color:var(--slate)}
+article{font-size:18.5px}article>*:first-child{margin-top:0}
+article h2{font:800 1.7rem/1.15 var(--display);letter-spacing:-.025em;margin:52px 0 14px}
+article h3{font:700 1.25rem/1.25 var(--display);margin:36px 0 10px}
+article p,article li{color:#26364F}article strong{color:var(--ink)}
+article code{font-family:var(--mono);font-size:.84em;background:var(--cobalt-2);padding:2px 6px;border-radius:6px}
+article pre{background:var(--ink);color:#E6ECF5;border-radius:16px;padding:20px 22px;overflow-x:auto;box-shadow:6px 6px 0 var(--amber);font-size:15px;line-height:1.6}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:28px 0;padding:18px 22px;background:var(--amber-2);border-left:5px solid var(--amber);border-radius:0 14px 14px 0}
+article blockquote p{margin:0}
+article table{border-collapse:collapse;width:100%;font-size:16px;margin:24px 0;background:var(--white);border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+article th,article td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}article th{background:var(--cobalt-2)}
+article img{max-width:100%;border-radius:14px;border:1.5px solid var(--ink)}
+.cta{margin:64px 0 0;background:var(--white);border:1.5px solid var(--ink);border-radius:22px;padding:26px;box-shadow:8px 8px 0 var(--ink)}
+.cta h2{font:800 1.6rem/1.1 var(--display);letter-spacing:-.03em;margin:0 0 8px}.cta p{margin:0 0 18px;color:var(--slate)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font-weight:600;font-size:15.5px;color:var(--ink);text-decoration:none;border:1.5px solid var(--ink);border-radius:999px;padding:10px 18px;background:var(--white);box-shadow:3px 3px 0 var(--ink)}
+.btn.main{background:var(--amber)}.btn:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}
+.pn a{display:block;text-decoration:none;color:var(--ink);background:var(--white);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.pn a:hover{border-color:var(--ink)}.pn small{color:var(--slate);display:block;font-size:13px}.pn b{font:700 1.05rem/1.3 var(--display)}
+.pn .next{text-align:right}
+.hero-b{padding:60px 0 20px}.hero-b h1{font-size:clamp(2.8rem,8vw,6rem);line-height:.92;margin-bottom:18px}
+.hero-b p{color:var(--slate);max-width:56ch;margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 10px}
+.filters button{font:500 14px var(--body);color:var(--ink);background:var(--white);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.posts{list-style:none;margin:10px 0 0;padding:0}
+.posts li a{display:grid;grid-template-columns:120px minmax(0,1fr) 90px;gap:24px;padding:26px 0;border-bottom:1.5px dashed var(--line);text-decoration:none;color:var(--ink);align-items:baseline}
+.posts time,.posts .m{color:var(--slate);font-size:14px}.posts .m{text-align:right}
+.posts h2{font:700 1.4rem/1.2 var(--display);letter-spacing:-.02em;margin:0 0 6px}
+.posts p{margin:0;color:var(--slate);font-size:16px}
+.posts li a:hover h2{color:var(--cobalt)}
+.posts .tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.posts .tg span{font-size:12.5px;background:var(--cobalt-2);border-radius:999px;padding:2px 9px}
+footer{border-top:1.5px solid var(--ink);margin-top:90px;padding:24px 0 44px;font-size:14px;color:var(--slate)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}footer a{color:var(--ink)}
+@media (max-width:700px){.top nav a.x{display:none}.mark{font-size:15px;padding:6px 12px}.top nav a{padding:5px 9px;font-size:14px}.posts li a{grid-template-columns:1fr;gap:2px}.posts .m{text-align:left}.pn{grid-template-columns:1fr}.pn .next{text-align:left}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
+</style></head><body>
+<div id="progress" aria-hidden="true"></div>
+<header class="top"><div class="wrap"><a class="mark" href="../../index.html">Arjun Vankani</a>
+<nav aria-label="Site"><a href="../../index.html">Home</a><a href="../../blog/index.html">Blog</a><a class="x" href="../../feed.xml">RSS</a><a href="../../index.html#hello">Contact</a></nav></div></header>
+<main class="wrap"><div class="narrow"><ul class="kicker"><li>19 Dec 2026</li><li>5 min read</li><li class="t">langgraph</li><li class="t">ai-agents</li><li class="t">python</li></ul><h1>LangGraph Subgraphs: Stop Polluting Your Top-Level State</h1><p class="lede">Shoving every specialist agent&#x27;s scratchpad into one shared LangGraph state creates invisible bugs. Here is how I isolate child agent state with subgraphs.</p><div class="byline"><div class="dot">AV</div><div><b>Arjun Vankani</b><br><span>AI Engineer, OpinionAds</span></div></div><article><p>When you build your first multi-agent system in LangGraph, putting everything into a single shared <code>TypedDict</code> feels convenient. You have a router, a retrieval node, a text-to-SQL node, and a few execution tools. Adding keys like <code>sql_query</code>, <code>retrieved_docs</code>, <code>tool_call_history</code>, and <code>generation_draft</code> to the main state dictionary takes five seconds, and every node can read whatever it needs.</p>
+<p>That approach falls apart the moment your system handles real user workflows.</p>
+<p>Once you have distinct domain agents—say, an analytics agent writing database queries, a RAG agent querying vector storage, and a creative agent calling generative tools—a single shared state creates hidden coupling. A node in your text-to-SQL flow might accidentally read stale retrieval chunks from a prior turn. Your checkpoint payload bloats with gigabytes of intermediate JSON. Most painfully, writing unit tests for an individual agent requires mocking the entire top-level state schema.</p>
+<p>The clean solution is straightforward: treat specialist agents as compiled subgraphs with their own scoped state.</p>
+<h2>The Problem with Monolithic State</h2>
+<p>In LangGraph, state updates are returned as partial dictionaries and merged via reducers. If your top-level state contains every scratchpad key used by downstream tools, two problems emerge immediately:</p>
+<ol>
+<li><strong>Schema pollution:</strong> Your root schema reflects implementation details of child nodes rather than the core conversation contract (usually user input, routing decisions, and final synthesized messages).</li>
+<li><strong>State bleed across turns:</strong> If the user asks a question that routes to text-to-SQL, followed by a follow-up that routes to RAG, old SQL execution artifacts linger in the global checkpoint unless you explicitly write teardown logic.</li>
+</ol>
+<p>An agent should only know what it needs to execute its specific task, and the supervisor graph should only care about what the agent outputs.</p>
+<h2>Designing Isolated Subgraph Schemas</h2>
+<p>LangGraph allows you to embed a compiled graph as a node inside another graph. When you do this, you can define an explicit input and output schema for the child graph that differs entirely from the parent graph's state.</p>
+<p>Consider a multi-agent system where a supervisor routes queries to an analytical SQL agent. The parent graph only needs to provide the user's natural language question and receive an answer or tabular summary. The child agent, however, needs internal state for SQL syntax generation, dialect validation, schema lookups, and execution errors.</p>
+<p>Here is how to set up that boundary cleanly:</p>
+<pre><code class="language-python">from typing import TypedDict, Annotated
+import operator
+from langgraph.graph import StateGraph, START, END
+
+# Parent graph state: lightweight, conversational
+class ParentState(TypedDict):
+    query: str
+    final_response: str
+    selected_route: str
+
+# Subgraph state: strictly scoped to the SQL agent
+class SQLAgentState(TypedDict):
+    query: str
+    generated_sql: str
+    raw_results: list[dict]
+    retry_count: int
+    error: str | None
+    formatted_answer: str
+
+def generate_sql_node(state: SQLAgentState) -&gt; dict:
+    # Generates SQL based on the user query
+    return {&quot;generated_sql&quot;: &quot;SELECT COUNT(*) FROM campaigns WHERE status = 'active';&quot;}
+
+def execute_sql_node(state: SQLAgentState) -&gt; dict:
+    # Runs the query against the database
+    return {&quot;raw_results&quot;: [{&quot;count&quot;: 42}], &quot;formatted_answer&quot;: &quot;There are 42 active campaigns.&quot;}
+
+# Build and compile the child graph
+sql_builder = StateGraph(SQLAgentState)
+sql_builder.add_node(&quot;generate_sql&quot;, generate_sql_node)
+sql_builder.add_node(&quot;execute_sql&quot;, execute_sql_node)
+sql_builder.add_edge(START, &quot;generate_sql&quot;)
+sql_builder.add_edge(&quot;generate_sql&quot;, &quot;execute_sql&quot;)
+sql_builder.add_edge(&quot;execute_sql&quot;, END)
+sql_subgraph = sql_builder.compile()
+
+# Subgraph adapter node in the parent graph
+def call_sql_agent(state: ParentState) -&gt; dict:
+    # Translate parent state to child input
+    child_input: SQLAgentState = {
+        &quot;query&quot;: state[&quot;query&quot;],
+        &quot;generated_sql&quot;: &quot;&quot;,
+        &quot;raw_results&quot;: [],
+        &quot;retry_count&quot;: 0,
+        &quot;error&quot;: None,
+        &quot;formatted_answer&quot;: &quot;&quot;,
+    }
+
+    child_output = sql_subgraph.invoke(child_input)
+
+    # Return only what the parent graph cares about
+    return {&quot;final_response&quot;: child_output[&quot;formatted_answer&quot;]}
+
+# Build parent graph
+parent_builder = StateGraph(ParentState)
+parent_builder.add_node(&quot;sql_specialist&quot;, call_sql_agent)
+parent_builder.add_edge(START, &quot;sql_specialist&quot;)
+parent_builder.add_edge(&quot;sql_specialist&quot;, END)
+parent_app = parent_builder.compile()
+</code></pre>
+<h2>Why Explicit Adapter Nodes Beat Implicit Key Overlap</h2>
+<p>LangGraph allows subgraphs to inherit keys implicitly if the parent and child state schemas share identical field names. While this works for quick scripts, in production I prefer using an explicit node function—like <code>call_sql_agent</code> above—to wrap the subgraph invocation.</p>
+<p>Writing an explicit adapter gives you three immediate operational advantages:</p>
+<ul>
+<li><strong>Strict contract enforcement:</strong> You control exactly what gets mapped into the child and what gets mapped back out. You never risk intermediate variables accidentally leaking into your persistence checkpoints.</li>
+<li><strong>Independent unit testing:</strong> You can write deterministic tests against <code>sql_subgraph</code> using its own mock inputs, completely detached from the supervisor's session or history schema.</li>
+<li><strong>Isolated error handling:</strong> If the child graph encounters an unrecoverable database timeout or parse error, your adapter node can catch it, format a fallback explanation, and prevent the parent graph's checkpoint from halting completely.</li>
+</ul>
+<h2>The Payoff in Production</h2>
+<p>When building multi-agent architectures where multiple specialist agents run alongside each other—such as RAG, SQL generation, and specific tool mutations—state hygiene becomes your main defense against unpredictable LLM loops. </p>
+<p>Treating subgraphs as isolated state machines with narrow, typed interfaces keeps your checkpoint storage small, eliminates phantom state bugs between turns, and lets you refactor a specialist agent without rewriting your routing layer.</p></article><section class="cta"><h2>Hiring for agents?</h2><p>I'm Arjun, an AI engineer building multi-agent systems, RAG, text-to-SQL and evals in production. I'm open to AI Agent, ML and Forward-Deployed Engineer roles.</p><div class="btns"><a class="btn main" href="mailto:vankaniarjun0103@gmail.com">Email me</a><a class="btn" href="../../Arjun_Vankani_Resume.pdf">Résumé</a><a class="btn" href="../../index.html">See my work</a></div></section><nav class="pn" aria-label="More posts"><a href="../why-every-mutation-tool-in-your-agent-needs-a-dry-run-mode/index.html"><small>Older post</small><b>Why Every Mutation Tool in Your Agent Needs a Dry-Run Mode</b></a><span></span></nav></div></main>
+<footer><div class="wrap"><span>&copy; 2026 Arjun Vankani, AI Engineer</span>
+<span><a href="../../index.html">Portfolio</a> &middot; <a href="../../blog/index.html">All posts</a> &middot; <a href="../../feed.xml">RSS</a></span></div></footer>
+<script>(()=>{const b=document.getElementById('progress');if(!b)return;const f=()=>{const h=document.documentElement;
+const m=h.scrollHeight-h.clientHeight;b.style.width=(m>0?h.scrollTop/m*100:0)+'%'};addEventListener('scroll',f,{passive:true});f()})();</script></body></html>

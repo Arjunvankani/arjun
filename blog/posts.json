@@ -1,5 +1,17 @@
 [
   {
+    "slug": "langgraph-subgraphs-stop-polluting-your-top-level-state",
+    "title": "LangGraph Subgraphs: Stop Polluting Your Top-Level State",
+    "date": "2026-12-19",
+    "tags": [
+      "langgraph",
+      "ai-agents",
+      "python"
+    ],
+    "summary": "Shoving every specialist agent's scratchpad into one shared LangGraph state creates invisible bugs. Here is how I isolate child agent state with subgraphs.",
+    "minutes": 5
+  },
+  {
     "slug": "why-every-mutation-tool-in-your-agent-needs-a-dry-run-mode",
     "title": "Why Every Mutation Tool in Your Agent Needs a Dry-Run Mode",
     "date": "2026-12-18",
