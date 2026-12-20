@@ -1,5 +1,17 @@
 [
   {
+    "slug": "tokenization-explained-why-llms-stumble-on-numbers-and-space",
+    "title": "Tokenization explained: why LLMs stumble on numbers and spaces",
+    "date": "2026-12-20",
+    "tags": [
+      "llms",
+      "tokenization",
+      "machine-learning"
+    ],
+    "summary": "How byte-pair encoding turns text into integers, why it causes edge-case failures in code and numbers, and what agent builders must watch for.",
+    "minutes": 5
+  },
+  {
     "slug": "langgraph-subgraphs-stop-polluting-your-top-level-state",
     "title": "LangGraph Subgraphs: Stop Polluting Your Top-Level State",
     "date": "2026-12-19",
