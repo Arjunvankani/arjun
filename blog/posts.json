@@ -1,5 +1,17 @@
 [
   {
+    "slug": "person-re-identification-embeddings-lessons-from-the-lab",
+    "title": "Person Re-Identification Embeddings: Lessons from the Lab",
+    "date": "2026-12-21",
+    "tags": [
+      "computer-vision",
+      "embeddings",
+      "machine-learning"
+    ],
+    "summary": "Extracting robust spatial-temporal features for person re-identification requires treating CNN backbone activations as a metric space rather than a classification problem.",
+    "minutes": 3
+  },
+  {
     "slug": "tokenization-explained-why-llms-stumble-on-numbers-and-space",
     "title": "Tokenization explained: why LLMs stumble on numbers and spaces",
     "date": "2026-12-20",
