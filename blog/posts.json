@@ -1,5 +1,17 @@
 [
   {
+    "slug": "similarity-thresholds-in-rag-are-pure-engineering-theater",
+    "title": "Similarity thresholds in RAG are pure engineering theater",
+    "date": "2026-12-22",
+    "tags": [
+      "rag",
+      "pgvector",
+      "machine-learning"
+    ],
+    "summary": "Why hardcoded cosine similarity thresholds in vector search create fragile systems, how high-dimensional geometry breaks them, and what to build instead.",
+    "minutes": 3
+  },
+  {
     "slug": "person-re-identification-embeddings-lessons-from-the-lab",
     "title": "Person Re-Identification Embeddings: Lessons from the Lab",
     "date": "2026-12-21",
