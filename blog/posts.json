@@ -1,5 +1,17 @@
 [
   {
+    "slug": "testing-isolated-tool-execution-in-disposable-docker-environ",
+    "title": "Testing isolated tool execution in disposable Docker environments",
+    "date": "2026-12-23",
+    "tags": [
+      "ai-agents",
+      "python",
+      "docker"
+    ],
+    "summary": "A weekend experiment to test if LLM agents can safely execute dynamic tasks inside ephemeral Docker containers using structured tool registries.",
+    "minutes": 3
+  },
+  {
     "slug": "similarity-thresholds-in-rag-are-pure-engineering-theater",
     "title": "Similarity thresholds in RAG are pure engineering theater",
     "date": "2026-12-22",
