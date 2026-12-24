@@ -1,5 +1,17 @@
 [
   {
+    "slug": "categorizing-agent-tool-errors-retries-repairs-and-hard-stop",
+    "title": "Categorizing Agent Tool Errors: Retries, Repairs, and Hard Stops",
+    "date": "2026-12-24",
+    "tags": [
+      "ai-agents",
+      "tool-use",
+      "langgraph"
+    ],
+    "summary": "Opaque tool errors trap agents in hallucination loops. Here is how to structure tool return payloads so models can actually self-correct.",
+    "minutes": 5
+  },
+  {
     "slug": "testing-isolated-tool-execution-in-disposable-docker-environ",
     "title": "Testing isolated tool execution in disposable Docker environments",
     "date": "2026-12-23",
