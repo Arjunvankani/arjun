@@ -1,5 +1,17 @@
 [
   {
+    "slug": "designing-checkpoints-and-state-in-langgraph-multi-agent-sys",
+    "title": "Designing Checkpoints and State in LangGraph Multi-Agent Systems",
+    "date": "2026-12-25",
+    "tags": [
+      "langgraph",
+      "ai-agents",
+      "python"
+    ],
+    "summary": "An engineering breakdown of managing shared state, persistence, and state transitions in complex multi-agent LangGraph architectures.",
+    "minutes": 3
+  },
+  {
     "slug": "categorizing-agent-tool-errors-retries-repairs-and-hard-stop",
     "title": "Categorizing Agent Tool Errors: Retries, Repairs, and Hard Stops",
     "date": "2026-12-24",
