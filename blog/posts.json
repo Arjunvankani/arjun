@@ -1,5 +1,17 @@
 [
   {
+    "slug": "function-calling-under-the-hood-how-gpt-and-claude-differ",
+    "title": "Function Calling Under the Hood: How GPT and Claude Differ",
+    "date": "2026-12-26",
+    "tags": [
+      "ai-agents",
+      "llms",
+      "api-design"
+    ],
+    "summary": "OpenAI and Anthropic handle tool use with fundamentally different wire protocols, message lifecycles, and error states. Here is how they actually differ.",
+    "minutes": 5
+  },
+  {
     "slug": "designing-checkpoints-and-state-in-langgraph-multi-agent-sys",
     "title": "Designing Checkpoints and State in LangGraph Multi-Agent Systems",
     "date": "2026-12-25",
