@@ -1,5 +1,17 @@
 [
   {
+    "slug": "running-onnx-vision-models-in-opencv-dnn-where-pipelines-sil",
+    "title": "Running ONNX Vision Models in OpenCV DNN: Where Pipelines Silently Fail",
+    "date": "2026-12-27",
+    "tags": [
+      "computer-vision",
+      "onnx",
+      "opencv"
+    ],
+    "summary": "Shipping a PyTorch vision model via OpenCV DNN sounds straightforward until blobFromImage preprocessing breaks your output. Here is how to keep parity.",
+    "minutes": 5
+  },
+  {
     "slug": "function-calling-under-the-hood-how-gpt-and-claude-differ",
     "title": "Function Calling Under the Hood: How GPT and Claude Differ",
     "date": "2026-12-26",
