@@ -1,5 +1,17 @@
 [
   {
+    "slug": "stop-building-complex-routers-let-llms-inspect-their-own-sta",
+    "title": "Stop Building Complex Routers: Let LLMs Inspect Their Own State",
+    "date": "2026-12-28",
+    "tags": [
+      "langgraph",
+      "agents",
+      "architecture"
+    ],
+    "summary": "Static intent classification routers fail in production multi-agent systems; dynamic state inspection lets agents route themselves reliably.",
+    "minutes": 4
+  },
+  {
     "slug": "running-onnx-vision-models-in-opencv-dnn-where-pipelines-sil",
     "title": "Running ONNX Vision Models in OpenCV DNN: Where Pipelines Silently Fail",
     "date": "2026-12-27",
