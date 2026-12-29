@@ -1,5 +1,17 @@
 [
   {
+    "slug": "testing-intent-latency-across-local-ollama-vs-cloud-apis",
+    "title": "Testing Intent Latency Across Local Ollama vs Cloud APIs",
+    "date": "2026-12-29",
+    "tags": [
+      "agents",
+      "llm",
+      "evaluation"
+    ],
+    "summary": "A weekend experiment setup to measure latency overhead when swapping local Ollama models for cloud providers inside an agent routing layer.",
+    "minutes": 3
+  },
+  {
     "slug": "stop-building-complex-routers-let-llms-inspect-their-own-sta",
     "title": "Stop Building Complex Routers: Let LLMs Inspect Their Own State",
     "date": "2026-12-28",
