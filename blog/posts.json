@@ -1,5 +1,17 @@
 [
   {
+    "slug": "validating-mcp-tool-invocations-at-the-transport-layer",
+    "title": "Validating MCP Tool Invocations at the Transport Layer",
+    "date": "2026-12-30",
+    "tags": [
+      "mcp",
+      "ai-agents",
+      "tool-use"
+    ],
+    "summary": "Standard MCP servers trust model inputs implicitly. Here is how to implement capability checks and argument validation before invoking tool handlers.",
+    "minutes": 5
+  },
+  {
     "slug": "testing-intent-latency-across-local-ollama-vs-cloud-apis",
     "title": "Testing Intent Latency Across Local Ollama vs Cloud APIs",
     "date": "2026-12-29",

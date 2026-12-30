@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Validating MCP Tool Invocations at the Transport Layer | Arjun Vankani</title><meta name="description" content="Standard MCP servers trust model inputs implicitly. Here is how to implement capability checks and argument validation before invoking tool handlers.">
+<meta property="og:title" content="Validating MCP Tool Invocations at the Transport Layer | Arjun Vankani"><meta property="og:description" content="Standard MCP servers trust model inputs implicitly. Here is how to implement capability checks and argument validation before invoking tool handlers.">
+<meta property="og:url" content="https://arjunvankani.github.io/arjun/blog/validating-mcp-tool-invocations-at-the-transport-layer/"><meta property="og:type" content="article"><meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://arjunvankani.github.io/arjun/images/arjun.jpg"><meta name="theme-color" content="#F4F7FB">
+<link rel="canonical" href="https://arjunvankani.github.io/arjun/blog/validating-mcp-tool-invocations-at-the-transport-layer/">
+<link rel="alternate" type="application/rss+xml" title="Arjun Vankani - blog" href="https://arjunvankani.github.io/arjun/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--paper:#F4F7FB;--white:#fff;--ink:#121F35;--slate:#5B6B82;--faint:#A7B3C4;--line:#DCE3EE;
+--cobalt:#2B59FF;--cobalt-2:#DDE6FF;--amber:#F5A524;--amber-2:#FFF0D3;--mint:#13B88A;
+--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:ui-monospace,'SFMono-Regular',Menlo,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.7 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--cobalt)}:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}.narrow{max-width:740px;margin:0 auto}
+#progress{position:fixed;top:0;left:0;height:4px;width:0;background:var(--cobalt);z-index:40}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:76px;gap:12px}
+.mark{white-space:nowrap;font:800 17px var(--display);text-decoration:none;color:var(--ink);background:var(--white);border:1.5px solid var(--ink);border-radius:999px;padding:7px 15px}
+.top nav{display:flex;gap:4px;background:var(--white);border:1.5px solid var(--ink);border-radius:999px;padding:5px}
+.top nav a{text-decoration:none;color:var(--ink);font-size:14.5px;padding:5px 12px;border-radius:999px}
+.top nav a:hover{background:var(--ink);color:var(--paper)}
+.kicker{display:flex;flex-wrap:wrap;gap:8px;margin:58px 0 18px;padding:0;list-style:none}
+.kicker li{font-size:13.5px;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--slate)}
+.kicker li.t{background:var(--cobalt-2);border-color:transparent;color:var(--ink)}
+h1{font:800 clamp(2.2rem,5.6vw,3.9rem)/1.02 var(--display);letter-spacing:-.04em;margin:0 0 22px}
+.lede{font-size:1.2rem;color:var(--slate);margin:0 0 34px;max-width:60ch}
+.byline{display:flex;align-items:center;gap:12px;padding:16px 0;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);margin-bottom:44px;font-size:15px}
+.byline .dot{width:36px;height:36px;border-radius:50%;background:var(--amber);border:1.5px solid var(--ink);display:grid;place-items:center;font:800 14px var(--display)}
+.byline span{color:var(--slate)}
+article{font-size:18.5px}article>*:first-child{margin-top:0}
+article h2{font:800 1.7rem/1.15 var(--display);letter-spacing:-.025em;margin:52px 0 14px}
+article h3{font:700 1.25rem/1.25 var(--display);margin:36px 0 10px}
+article p,article li{color:#26364F}article strong{color:var(--ink)}
+article code{font-family:var(--mono);font-size:.84em;background:var(--cobalt-2);padding:2px 6px;border-radius:6px}
+article pre{background:var(--ink);color:#E6ECF5;border-radius:16px;padding:20px 22px;overflow-x:auto;box-shadow:6px 6px 0 var(--amber);font-size:15px;line-height:1.6}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:28px 0;padding:18px 22px;background:var(--amber-2);border-left:5px solid var(--amber);border-radius:0 14px 14px 0}
+article blockquote p{margin:0}
+article table{border-collapse:collapse;width:100%;font-size:16px;margin:24px 0;background:var(--white);border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+article th,article td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}article th{background:var(--cobalt-2)}
+article img{max-width:100%;border-radius:14px;border:1.5px solid var(--ink)}
+.cta{margin:64px 0 0;background:var(--white);border:1.5px solid var(--ink);border-radius:22px;padding:26px;box-shadow:8px 8px 0 var(--ink)}
+.cta h2{font:800 1.6rem/1.1 var(--display);letter-spacing:-.03em;margin:0 0 8px}.cta p{margin:0 0 18px;color:var(--slate)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font-weight:600;font-size:15.5px;color:var(--ink);text-decoration:none;border:1.5px solid var(--ink);border-radius:999px;padding:10px 18px;background:var(--white);box-shadow:3px 3px 0 var(--ink)}
+.btn.main{background:var(--amber)}.btn:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}
+.pn a{display:block;text-decoration:none;color:var(--ink);background:var(--white);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.pn a:hover{border-color:var(--ink)}.pn small{color:var(--slate);display:block;font-size:13px}.pn b{font:700 1.05rem/1.3 var(--display)}
+.pn .next{text-align:right}
+.hero-b{padding:60px 0 20px}.hero-b h1{font-size:clamp(2.8rem,8vw,6rem);line-height:.92;margin-bottom:18px}
+.hero-b p{color:var(--slate);max-width:56ch;margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 10px}
+.filters button{font:500 14px var(--body);color:var(--ink);background:var(--white);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.posts{list-style:none;margin:10px 0 0;padding:0}
+.posts li a{display:grid;grid-template-columns:120px minmax(0,1fr) 90px;gap:24px;padding:26px 0;border-bottom:1.5px dashed var(--line);text-decoration:none;color:var(--ink);align-items:baseline}
+.posts time,.posts .m{color:var(--slate);font-size:14px}.posts .m{text-align:right}
+.posts h2{font:700 1.4rem/1.2 var(--display);letter-spacing:-.02em;margin:0 0 6px}
+.posts p{margin:0;color:var(--slate);font-size:16px}
+.posts li a:hover h2{color:var(--cobalt)}
+.posts .tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.posts .tg span{font-size:12.5px;background:var(--cobalt-2);border-radius:999px;padding:2px 9px}
+footer{border-top:1.5px solid var(--ink);margin-top:90px;padding:24px 0 44px;font-size:14px;color:var(--slate)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}footer a{color:var(--ink)}
+@media (max-width:700px){.top nav a.x{display:none}.mark{font-size:15px;padding:6px 12px}.top nav a{padding:5px 9px;font-size:14px}.posts li a{grid-template-columns:1fr;gap:2px}.posts .m{text-align:left}.pn{grid-template-columns:1fr}.pn .next{text-align:left}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
+</style></head><body>
+<div id="progress" aria-hidden="true"></div>
+<header class="top"><div class="wrap"><a class="mark" href="../../index.html">Arjun Vankani</a>
+<nav aria-label="Site"><a href="../../index.html">Home</a><a href="../../blog/index.html">Blog</a><a class="x" href="../../feed.xml">RSS</a><a href="../../index.html#hello">Contact</a></nav></div></header>
+<main class="wrap"><div class="narrow"><ul class="kicker"><li>30 Dec 2026</li><li>5 min read</li><li class="t">mcp</li><li class="t">ai-agents</li><li class="t">tool-use</li></ul><h1>Validating MCP Tool Invocations at the Transport Layer</h1><p class="lede">Standard MCP servers trust model inputs implicitly. Here is how to implement capability checks and argument validation before invoking tool handlers.</p><div class="byline"><div class="dot">AV</div><div><b>Arjun Vankani</b><br><span>AI Engineer, OpinionAds</span></div></div><article><p>The Model Context Protocol (MCP) solves a messy problem in agent architecture: it decouples the LLM runtime from tool integrations. Instead of writing bespoke integrations for every agent framework, you run an MCP server that speaks JSON-RPC 2.0 over standard I/O or Server-Sent Events (SSE). The client asks for tools via <code>tools/list</code>, and invokes them via <code>tools/call</code>.</p>
+<p>The protocol works reliably for connecting tools, but standard MCP server implementations share a common architectural vulnerability: they assume the caller is trusted and that valid JSON schema compliance equals safe execution.</p>
+<p>When building agent runtimes that interface with mutating external systems, relying purely on the model's adherence to a JSON schema is insufficient. A path string can be schema-valid while attempting traversal. An ID can be schema-valid while belonging to an out-of-scope workspace. We need authorization and boundary validation before the tool logic ever executes.</p>
+<h2>The Gap Between Schema and Authorization</h2>
+<p>When an MCP client issues a <code>tools/call</code> request, the server unpacks the method arguments and routes them to the corresponding handler. A standard tool definition might look like this:</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;read_workspace_file&quot;,
+  &quot;description&quot;: &quot;Reads contents of a file inside the active workspace.&quot;,
+  &quot;inputSchema&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;path&quot;: { &quot;type&quot;: &quot;string&quot; }
+    },
+    &quot;required&quot;: [&quot;path&quot;]
+  }
+}
+</code></pre>
+<p>If the model produces <code>{"path": "../../../etc/passwd"}</code>, the payload satisfies the JSON schema perfectly. If your tool handler directly resolves that path, it leaks environment state. </p>
+<p>Schema validation checks <em>shape</em>, not <em>permission</em>. In production agent systems, you cannot expose your raw operating system or database layer directly to an MCP server without inserting a capability validation layer between transport deserialization and handler invocation.</p>
+<h2>Intercepting <code>tools/call</code> with Capability Context</h2>
+<p>To fix this, tool handlers must not be standalone functions with open-ended access. Instead, every invocation must run through a validation wrapper that receives both the untrusted arguments and a scoped session context. </p>
+<p>The server should verify three criteria before executing any tool logic:
+1. <strong>Scope confinement:</strong> Does the input parameter resolve strictly inside the authorized execution context (e.g., a specific workspace directory, tenant ID, or database schema)?
+2. <strong>Permission flags:</strong> Is the active agent session permitted to execute mutating actions, or is it operating under a read-only budget?
+3. <strong>Payload integrity:</strong> Are the deserialized types matching expected runtime boundaries (e.g., path traversal checks, maximum string lengths, array bounds)?</p>
+<p>Here is a generic Python pattern for wrapping an MCP tool dispatcher with a capability-aware gatekeeper:</p>
+<pre><code class="language-python">from pathlib import Path
+from typing import Any, Callable, Dict
+
+class SecurityException(Exception):
+    pass
+
+class ToolContext:
+    def __init__(self, workspace_root: Path, read_only: bool = False):
+        self.workspace_root = workspace_root.resolve()
+        self.read_only = read_only
+
+def safe_tool(mutating: bool = False):
+    def decorator(handler: Callable[[Dict[str, Any], ToolContext], Dict[str, Any]]):
+        def wrapper(arguments: Dict[str, Any], context: ToolContext) -&gt; Dict[str, Any]:
+            if mutating and context.read_only:
+                raise SecurityException(&quot;Execution rejected: Session is in read-only mode.&quot;)
+
+            # Resolve and contain path parameters
+            for key, value in arguments.items():
+                if &quot;path&quot; in key.lower() and isinstance(value, str):
+                    target_path = (context.workspace_root / value).resolve()
+                    if not target_path.is_relative_to(context.workspace_root):
+                        raise SecurityException(f&quot;Path traversal detected in argument '{key}'.&quot;)
+                    arguments[key] = str(target_path)
+
+            return handler(arguments, context)
+        return wrapper
+    return decorator
+
+# Example tool registration
+@safe_tool(mutating=False)
+def read_workspace_file(arguments: Dict[str, Any], context: ToolContext) -&gt; Dict[str, Any]:
+    target = Path(arguments[&quot;path&quot;])
+    if not target.exists():
+        return {&quot;error&quot;: &quot;File not found&quot;}
+    return {&quot;content&quot;: target.read_text(encoding=&quot;utf-8&quot;)}
+</code></pre>
+<h2>Keeping Execution Scoped</h2>
+<p>Notice that the tool definition advertised to the model does not change. We do not pollute the LLM prompt with parameters like <code>workspace_root</code> or <code>allow_mutations</code>. Passing boundary controls inside the LLM prompt introduces prompt injection risk; an adversarial user could instruct the model to rewrite its own context parameter.</p>
+<p>Instead, the execution environment injects the <code>ToolContext</code> dynamically during request processing. When the MCP server receives a JSON-RPC message, it reads the active session ID, fetches the corresponding session context from internal state, and passes it into the wrapped handler.</p>
+<p>If the validation checks fail, the wrapper catches the error and serializes a clean error object back through JSON-RPC:</p>
+<pre><code class="language-json">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 4,
+  &quot;error&quot;: {
+    &quot;code&quot;: -32602,
+    &quot;message&quot;: &quot;Invalid params: Path traversal detected in argument 'path'.&quot;
+  }
+}
+</code></pre>
+<p>This returns an actionable failure message to the model without crashing the transport process or executing an unsafe operation. The model can inspect the error response and issue a corrected path in its next turn.</p>
+<h2>Enforcing Boundaries at the Edge</h2>
+<p>Decoupling tools via protocols like MCP is the right direction for agent engineering. But standardization of transport formats should not come at the cost of execution security. </p>
+<p>Do not allow MCP handlers to run raw shell commands, access root filesystems, or execute mutating queries based solely on JSON schema parsing. Treat every payload crossing the transport layer as untrusted user input, isolate your execution contexts, and validate your capabilities before invoking your tools.</p></article><section class="cta"><h2>Hiring for agents?</h2><p>I'm Arjun, an AI engineer building multi-agent systems, RAG, text-to-SQL and evals in production. I'm open to AI Agent, ML and Forward-Deployed Engineer roles.</p><div class="btns"><a class="btn main" href="mailto:vankaniarjun0103@gmail.com">Email me</a><a class="btn" href="../../Arjun_Vankani_Resume.pdf">Résumé</a><a class="btn" href="../../index.html">See my work</a></div></section><nav class="pn" aria-label="More posts"><a href="../testing-intent-latency-across-local-ollama-vs-cloud-apis/index.html"><small>Older post</small><b>Testing Intent Latency Across Local Ollama vs Cloud APIs</b></a><span></span></nav></div></main>
+<footer><div class="wrap"><span>&copy; 2026 Arjun Vankani, AI Engineer</span>
+<span><a href="../../index.html">Portfolio</a> &middot; <a href="../../blog/index.html">All posts</a> &middot; <a href="../../feed.xml">RSS</a></span></div></footer>
+<script>(()=>{const b=document.getElementById('progress');if(!b)return;const f=()=>{const h=document.documentElement;
+const m=h.scrollHeight-h.clientHeight;b.style.width=(m>0?h.scrollTop/m*100:0)+'%'};addEventListener('scroll',f,{passive:true});f()})();</script></body></html>
