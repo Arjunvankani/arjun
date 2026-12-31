@@ -1,5 +1,17 @@
 [
   {
+    "slug": "handling-human-approvals-and-state-checkpoints-in-langgraph",
+    "title": "Handling Human Approvals and State Checkpoints in LangGraph",
+    "date": "2026-12-31",
+    "tags": [
+      "langgraph",
+      "python",
+      "ai-agents"
+    ],
+    "summary": "Implementing production-ready state persistence, thread-safe checkpoints, and interrupt flows for multi-agent systems using LangGraph.",
+    "minutes": 4
+  },
+  {
     "slug": "validating-mcp-tool-invocations-at-the-transport-layer",
     "title": "Validating MCP Tool Invocations at the Transport Layer",
     "date": "2026-12-30",
