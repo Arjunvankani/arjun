@@ -1,5 +1,17 @@
 [
   {
+    "slug": "lora-under-the-hood-why-low-rank-decomposition-works",
+    "title": "LoRA under the hood: why low-rank decomposition works",
+    "date": "2027-01-01",
+    "tags": [
+      "machine-learning",
+      "fine-tuning",
+      "llm"
+    ],
+    "summary": "A practical look at Low-Rank Adaptation (LoRA), how weight decomposition avoids tuning billions of parameters, and why rank choice matters.",
+    "minutes": 5
+  },
+  {
     "slug": "handling-human-approvals-and-state-checkpoints-in-langgraph",
     "title": "Handling Human Approvals and State Checkpoints in LangGraph",
     "date": "2026-12-31",
