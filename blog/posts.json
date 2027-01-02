@@ -1,5 +1,17 @@
 [
   {
+    "slug": "why-mse-produces-blurry-restorations-building-a-better-u-net",
+    "title": "Why MSE Produces Blurry Restorations: Building a Better U-Net Loss",
+    "date": "2027-01-02",
+    "tags": [
+      "computer-vision",
+      "deep-learning",
+      "pytorch"
+    ],
+    "summary": "Pixel-wise MSE drives image restoration models toward bland averages. Here is how combining L1 and SSIM sharpens U-Net outputs.",
+    "minutes": 5
+  },
+  {
     "slug": "lora-under-the-hood-why-low-rank-decomposition-works",
     "title": "LoRA under the hood: why low-rank decomposition works",
     "date": "2027-01-01",
